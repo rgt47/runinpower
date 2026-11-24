@@ -1,50 +1,44 @@
 ---
 title: |
   Power Analysis for Run-In Clinical Trials under
-  AR(1) and General Correlation Structures
+  AR(1) Correlation
 author: "Ronald G. Thomas, Ph.D.\\thanks{Wertheim School of Public Health, UCSD; ORCID: 0000-0003-1686-4965}"
 date: '`r format(Sys.Date(), "%B %d, %Y")`'
 abstract: |
-  **Background.** The companion Paper 1 of this compendium
-  derived closed-form power formulas for run-in and common
-  close observations under compound symmetry. Compound
-  symmetry assumes that all pairs of observations are equally
-  correlated, regardless of temporal separation. However, this
-  assumption is empirically rejected in most longitudinal-trial
-  data. AR(1), $\Corr(Y_{ijk}, Y_{ijk'}) = \rho^{|k-k'|}$,
-  offers the natural alternative.
-  **Methods.** We derive the variance of the treatment-effect
-  estimator under AR(1) via two routes. The first route applies
-  the Woodbury identity to the AR(1) marginal covariance. The
-  second route uses a moment-based approach based on the
-  cross-covariance between run-in and treatment-period means.
-  The two routes target different estimands: the GLS variance
-  of the slope-difference effect, and the variance of the
-  simple phase-mean difference. The GLS derivation accommodates
-  arbitrary $J_0$ run-in observations and arbitrary $J_2$
-  common close observations.
-  **Results.** We present a taxonomy of five correlation cases
-  and derive change-score correlations in closed form under
-  compound symmetry and AR(1). We compare the two structures
-  numerically, using parameters from Alzheimer's disease
-  neuroimaging trials. When the structures are matched at a
-  common nominal correlation parameter $\rho$, the AR(1)
-  sample-size estimate is smaller than the compound-symmetric
-  estimate, by 4-36\% at $\rho = 0.5$. This deviation grows as
-  $\rho$ increases. However, a narrow anticonservative regime
-  exists at large $J_0$ and small $\rho$, where compound
-  symmetry understates the variance by at most about 6\%.
-  **Conclusions.** At a matched nominal $\rho$, the
-  compound-symmetry assumption underlying Paper 1 is generally
-  conservative. That is, it overstates the required sample
-  size, increasingly so as the autocorrelation grows. The
-  exception is a narrow regime with many run-in observations
-  and low autocorrelation, where it is anticonservative by at
-  most about 6\%. The AR(1) formulas derived here quantify both
-  effects, and we recommend using them directly when serial
-  correlation is expected. This conclusion is specific to the
-  common-nominal-$\rho$ matching convention stated in the
-  text.
+  **Background.** Paper 1 of this compendium gave power
+  formulas for trials with run-in and common close
+  observations. It assumed compound symmetry, that is, a
+  random intercept plus independent errors. Serial
+  correlation is plausible in repeated
+  measurements of a progressive outcome. This paper extends
+  the formulas to AR(1) residual correlation.
+  **Methods.** The variance of the generalized least squares
+  (GLS) treatment-effect estimator is derived with the
+  Woodbury identity. It is semi-analytic, since the residual
+  covariance is inverted numerically. It allows any number of
+  run-in and common close observations. A moment-based
+  variance is also given for the simple phase-mean
+  difference. AR(1) is compared with compound symmetry under
+  two conventions. Convention A holds the error variance
+  fixed. Convention B holds the marginal variance and the
+  lag-one correlation fixed. Parameters come from an
+  Alzheimer's disease imaging study (MIRIAD).
+  **Results.** The direction of the comparison depends on the
+  convention. With two treatment visits and $\rho = 0.5$,
+  AR(1) needs 4\% to 36\% fewer participants under Convention A.
+  However, compound symmetry understates the variance with many
+  run-in visits and low to moderate $\rho$. The shortfall is up
+  to 8\% with two treatment visits and 28\% with four. Under
+  Convention B, compound symmetry understates the variance in
+  every examined design with two or more run-in visits. In the
+  example above, AR(1) then needs 39\% to 80\% more
+  participants. With run-in, the
+  residual structure matters at any slope variance. The
+  moment-based variance must include a random-slope term.
+  **Conclusions.** The compound-symmetry formulas of Paper 1
+  are not reliably conservative under serial correlation.
+  When serial correlation is plausible, the AR(1) variance
+  should be used directly over a plausible range of $\rho$.
 output:
   bookdown::pdf_document2:
     latex_engine: xelatex
@@ -91,69 +85,84 @@ library(runinpower)
 
 The efficiency of run-in designs depends on the
 correlation structure of the repeated measurements. We
-begin with compound symmetry, under which the
-correlation between any two change scores is constant,
-and the run-in observations contribute information
-about the random slope $b_i$ through a simple averaging
-mechanism. Under AR(1), on the other hand, the
-correlation decays with temporal separation, so the
-information content of a run-in observation depends on
-how far it falls from the treatment period.
+begin with compound symmetry. Under this structure the
+residual correlation between any two raw observations
+is constant. The correlation between change scores is
+not constant once a random slope is present (Section
+2.2). Under AR(1), on the other hand, the residual
+correlation decays with temporal separation. As a result, the information
+in a run-in observation depends on how far it falls
+from the treatment period.
 
-Paper 1 [@frost2008] assumed $R = \sigma^2(I_J +
-\mathbf{1}_J\mathbf{1}_J')$, which arises from the
-change-score parameterization under independent errors.
-@wang2019 extended the run-in framework to two-period
-linear mixed models but retained the compound symmetry
-assumption. Here we extend the framework to AR(1)
+The run-in framework is due to @frost2008. Paper 1 of
+this compendium extended it to common close
+observations and assumed $R = \sigma^2(I_J +
+\mathbf{1}_J\mathbf{1}_J')$. This structure arises from
+the change-score parameterization under independent
+errors. @wang2019 extended the run-in framework to
+two-period linear mixed models. However, they retained
+the compound symmetry assumption. Here we extend the framework to AR(1)
 residual correlation, where $\Corr(e_{ij}, e_{ij'}) =
 \rho^{|j-j'|}$ for $0 < \rho < 1$.
 
 @winkens2007 studied optimal designs for autocorrelated
-longitudinal data but did not consider the run-in
-setting. @diggle2002 and @verbeke2000 provide general
+longitudinal data. However, they did not consider the
+run-in setting. @diggle2002 and @verbeke2000 provide general
 treatments of correlation structures in longitudinal
 models. @munoz1992 proposed a damped-exponential family
 of correlation structures with $\Corr(e_{ij}, e_{ij'}) =
-\rho^{|j-j'|^{\theta}}$, which contains compound symmetry
-($\theta = 0$) and AR(1) ($\theta = 1$) as the two
-boundary members. The comparison developed here is thus
-a comparison of the two ends of that family, and the
-intermediate members offer a route to relaxing the
-binary choice between them. @chambless1993 addressed the
+\rho^{|j-j'|^{\theta}}$ for $\theta \ge 0$. Compound
+symmetry is the boundary member ($\theta = 0$). AR(1)
+($\theta = 1$) is an interior member. As
+$\theta \to \infty$ the family approaches a lag-one
+structure. Other members offer a route to relaxing the
+binary choice between the two structures compared
+here. @chambless1993 addressed the
 effect of intra-individual variation on change-score
-analyses, a concern that is amplified under AR(1)
+analyses. This concern is amplified under AR(1)
 correlation.
 
 The `longpower` R package [@iddi2022] is the CRAN
 reference implementation for longitudinal-trial power
 calculations. Its `power.mmrm.ar1()` routine implements
 the analytic AR(1) sample-size formula of @lu2008 for
-mixed models for repeated measures, and its slope-based
-closed-form routines (`edland.linear.power()`,
-`diggle.linear.power()`) assume random intercepts and
-slopes with independent or compound-symmetric residuals.
-None of these routines accommodates run-in or common
-close observations under a random-slope model, and the
-closed-form AR(1) derivation developed here supplies
-that case. As $\rho \to 0$ (no serial correlation), the
-AR(1) change-score covariance collapses to the
-compound-symmetric structure of Paper 1, so we see that
-the present formulas contain the Paper 1 results as a
-special case.
+mixed models for repeated measures. Its slope-based
+routine `edland.linear.power()` assumes random
+intercepts and slopes with independent residuals.
+`diggle.linear.power()` accepts an arbitrary working
+covariance matrix, so it can express AR(1) residuals.
+However, none of these routines can express a shared
+pre-randomization slope. That is, none accommodates
+run-in or common close observations under a
+random-slope model. The semi-analytic AR(1) variance
+developed here supplies that case. It is a standard
+GLS variance [@laird1982; @diggle2002] evaluated for
+the run-in design. As $\rho \to 0$ (no serial
+correlation), the AR(1) change-score covariance
+collapses to the compound-symmetric structure of
+Paper 1. We see, then, that the present formulas
+contain the Paper 1 results as a special case.
 
 # Correlation structures for longitudinal trials
 
 ## Taxonomy of cases
 
-We consider five correlation structures for the
-raw outcomes $Y_{ijk}$:
+We list five correlation structures for the raw
+outcomes $Y_{ijk}$. Only Cases 1 and 2 are analyzed in
+this paper. Cases 3 to 5 are listed to place the work.
+They are outside its scope and receive no results here.
 
 1. **Compound symmetry:**
    $\Corr(Y_{ijk}, Y_{ijk'}) = \rho$ for all
-   $k \ne k'$. This is equivalent to the random
-   intercept model and produces the $R = \sigma^2(I +
-   \mathbf{1}\mathbf{1}')$ structure in change scores.
+   $k \ne k'$. This is equivalent to a random
+   intercept with variance $\rho\sigma^2$ plus
+   independent errors with variance $(1-\rho)\sigma^2$,
+   where $\sigma^2$ is the marginal residual variance.
+   The intercept cancels in change scores. The result
+   is $R = (1-\rho)\sigma^2(I + \mathbf{1}\mathbf{1}')$.
+   Paper 1 writes this as $\sigma^2(I +
+   \mathbf{1}\mathbf{1}')$, with $\sigma^2$ the
+   variance of the independent error alone.
 
 2. **AR(1):**
    $\Corr(Y_{ijk}, Y_{ijk'}) = \rho^{|k'-k|}$.
@@ -165,24 +174,31 @@ raw outcomes $Y_{ijk}$:
 4. **AR(1) with variable run-in and common close:**
    Case 2 with $J_{0,i}$ and $J_{2,i}$ varying.
 
-5. **General (unstructured):**
+5. **Stationary (Toeplitz):**
    $\Corr(Y_{ijk}, Y_{ijk'}) = \sigma_{|k-k'|}/\sigma^2$.
 
 Throughout, the design quantities $J_0$, $J_1$, and
 $J_2$ correspond to the arguments `r`, `k`, and `f` of
-the implementing `runinpower` functions.
+the implementing `runinpower` functions. Visits are
+equally spaced, and $\rho$ is the correlation per
+visit interval. The visit grid skips baseline. As a
+result, the last run-in visit and the first treatment
+visit are two intervals apart.
 
 ## Change-score correlations under each structure
 
-Under the consecutive-difference parameterization
-($C_j = Y_j - Y_{j-1}$, successive visits separated by
-$t$), the correlation between change scores depends on
-the raw-outcome correlation structure. Here $a =
+Consider the consecutive-difference parameterization
+$C_j = Y_j - Y_{j-1}$, with successive visits separated
+by $t$. The correlation between change scores then
+depends on the raw-outcome correlation structure. Here
+$a =
 \sigma^2$ and $b = \sigma_b^2$. We note that the GLS
 machinery of the next section uses change scores from
-baseline rather than consecutive differences; the two
+baseline rather than consecutive differences. The two
 parameterizations are related by a nonsingular linear
-map, so the GLS variance is unaffected.
+map that is the same in both arms. As a result, the
+GLS variance is unaffected. The map must not depend on
+the treatment indicator for this to hold.
 
 For the run-in design with $J_0 = 2$, $J_1 = 1$, with
 visits at times $-2t, -t, 0, t$ and consecutive
@@ -211,9 +227,10 @@ so that
          {bt^2 + 2a(1 - \rho)}
 \end{align}
 These expressions hold for arbitrary $(J_0, J_1, J_2)$
-because they depend only on the lag $m$. At $\rho = 0$
-they reduce, as expected, to the compound-symmetry
-formulas above.
+when visits are equally spaced. That is, they depend
+only on the lag $m$. At $\rho = 0$
+they reduce to the compound-symmetry formulas above, as
+expected.
 
 # Variance under AR(1): GLS approach
 
@@ -230,23 +247,28 @@ The change-score residual covariance becomes:
 for $j, l \ne 0$.
 
 This $R$ no longer has the rank-one-plus-identity
-structure, so the Sherman-Morrison formula does not
-apply. The Woodbury identity, however, still reduces
-$\Sigma^{-1}$ to a scalar inversion, because $G$ remains
-scalar.
+structure. As a result, the Sherman-Morrison formula
+does not apply. The Woodbury identity still applies.
+Because $G$ is scalar, the random-slope correction
+needs only a scalar inversion. However, a
+$p \times p$ inverse of $R$ is still needed, and it is
+computed numerically. The variance is therefore
+semi-analytic rather than closed-form.
 
 ## Woodbury computation
 
-The computation proceeds identically to Paper 1:
+The computation proceeds in the same way as in Paper 1:
 \begin{equation}
   \Sigma^{-1} = R^{-1} - R^{-1}Z
     (G^{-1} + Z'R^{-1}Z)^{-1} Z'R^{-1}
 \end{equation}
 
 with $H = (G^{-1} + Z'R^{-1}Z)^{-1}$ still scalar. The
-difference from Paper 1 is that $R^{-1}$ must now be
-computed numerically (or via the AR(1) tridiagonal
-inverse) rather than by Sherman-Morrison.
+difference from Paper 1 lies in $R^{-1}$. It must now be
+computed numerically rather than by Sherman-Morrison.
+The raw AR(1) precision matrix is tridiagonal. The
+change-from-baseline covariance is not, and its inverse
+is in general dense.
 
 ```{r ar1-variance}
 a <- 1.0
@@ -300,8 +322,8 @@ knitr::kable(
 An alternative to the GLS approach computes the
 variance of the pre-post test statistic directly from
 the moments of the phase means. This route follows the
-summary-measures approach of @frison1992, specialized
-here to AR(1) correlation. Let
+summary-measures approach of @frison1992. We specialize
+it here to AR(1) correlation. Let
 $\bar{X}_0 = \frac{1}{J_0}\sum_{i=1}^{J_0} Y_{i,\text{run-in}}$
 and
 $\bar{X}_K = \frac{1}{J_1}\sum_{j=1}^{J_1} Y_{j,\text{trt}}$
@@ -314,34 +336,53 @@ cross-covariance is:
   = \frac{\sigma^2}{J_0 J_1}\,\rho\, c^{K-1}\,
     \frac{(1 - c^{J_0})(1 - c^{J_1})}{(1 - c)^2}
 \end{equation}
-where $c = \rho$. We note that the symbol $c$ here
-denotes the autocorrelation and is unrelated to the
+We note that the symbol $c$ here denotes the
+autocorrelation. It is unrelated to the
 reparameterization $c = \sigma^2 - \sigma_b^2 t^2$ used
 in Paper 1. $K$ is the time-index lag from the last
 run-in visit to the first treatment visit on the visit
-grid $d = (-J_0, \ldots, -1, 1, \ldots, J_1)$. Because
-baseline (time 0) is not itself a phase observation,
-adjacent phases have $K = 2$. The division by $J_0 J_1$
-reflects that $\bar{X}_0$ and $\bar{X}_K$ are means of
-$J_0$ and $J_1$ observations respectively. This matches
-the implementation in `ar1_cov_phase_means()` below.
+grid $d = (-J_0, \ldots, -1, 1, \ldots, J_1)$. Baseline
+(time 0) is not itself a phase observation. As a
+result, adjacent phases have $K = 2$. The division by
+$J_0 J_1$ reflects that $\bar{X}_0$ and $\bar{X}_K$ are
+means of $J_0$ and $J_1$ observations, respectively.
+This expression matches the implementation in
+`ar1_cov_phase_means()` below.
 
 ## Variance of the change score
 
 The variance of the pre-post difference is:
 \begin{equation}
-  \Var(X_K - X_0) = \Var(X_K) + \Var(X_0)
-    - 2\Cov(X_K, X_0)
+  \Var(\bar{X}_K - \bar{X}_0) = \Var(\bar{X}_K)
+    + \Var(\bar{X}_0) - 2\Cov(\bar{X}_K, \bar{X}_0)
+    + \sigma_b^2 t^2 (\bar{d}_K - \bar{d}_0)^2
+  (\#eq:moment-var)
 \end{equation}
+The first three terms come from the AR(1) residuals.
+The last term comes from the random slope. Here
+$\bar{d}_0 = -(J_0+1)/2$ and $\bar{d}_K = (J_1+1)/2$
+are the mean visit indices of the two phases. The
+random intercept cancels in the difference.
 
 The variance of each phase mean involves the sum
-$S_n = \sum_{i=1}^{n-1}(n-i)c^{i-1}$, which has the
+$S_n = \sum_{i=1}^{n-1}(n-i)c^{i-1}$. This sum has the
 closed form:
 \begin{equation}
   S_n = \frac{n(1-c) - (1-c^n)}{(1-c)^2}
 \end{equation}
 
-```{r moment_based}
+The difference $\bar{X}_K - \bar{X}_0$ is on the scale
+of a level change, not a slope. To compare it with the
+GLS estimator of $\gamma$, we convert it into a slope
+estimator. Under the model, the between-arm contrast of
+this difference has expectation $\gamma\, t\,
+\bar{d}_K$. The treatment effect accrues only over the
+treatment period. The phase-mean estimator of $\gamma$
+is therefore that contrast divided by $t\,\bar{d}_K$.
+Its per-pair variance is
+$2\Var(\bar{X}_K - \bar{X}_0)/(t\,\bar{d}_K)^2$.
+
+```{r moment-based}
 ar1_cov_phase_means <- function(r, q, K, sigma2, rho) {
   if (r == 0 || q == 0) return(0)
   c <- rho
@@ -356,96 +397,222 @@ ar1_var_mean <- function(n, sigma2, rho) {
   sigma2 / n * (1 + 2 * rho / n * S_n)
 }
 
-ar1_var_change <- function(r, q, K, sigma2, rho) {
+ar1_var_change <- function(r, q, K, sigma2, rho,
+                           sigma_b2 = 0, t_int = 1) {
   vx0 <- ar1_var_mean(r, sigma2, rho)
   vxk <- ar1_var_mean(q, sigma2, rho)
   cov_xk_x0 <- ar1_cov_phase_means(r, q, K, sigma2,
                                      rho)
-  vx0 + vxk - 2 * cov_xk_x0
+  d_gap <- (q + 1) / 2 + (r + 1) / 2
+  vx0 + vxk - 2 * cov_xk_x0 + sigma_b2 * t_int^2 * d_gap^2
 }
 
-cat('Moment-based vs GLS variance (r=2, k=2, rho=0.5):\n')
-v_moment <- ar1_var_change(r = 2, q = 2, K = 2,
-                           sigma2 = a, rho = 0.5)
-v_gls0 <- var_gamma_ar1(2, 2, 0, a, 0, tt, 0.5)
-v_gls <- var_gamma_ar1(2, 2, 0, a, b, tt, 0.5)
-cat(sprintf('  Moment-based phase-mean difference: %.4f\n',
-            v_moment))
-cat(sprintf('  GLS slope difference (sigma_b2=0):  %.4f\n',
-            v_gls0))
-cat(sprintf('  GLS slope difference (sigma_b2=%.0f):  %.4f\n',
-            b, v_gls))
-cat('  (Different estimands; see next section.)\n')
+# Independent check: the same variance from the full
+# raw-outcome covariance on the visit grid.
+direct_var_change <- function(r, q, sigma2, rho,
+                              sigma_b2 = 0, t_int = 1) {
+  d <- c(seq(-r, -1), seq(1, q))
+  w <- c(rep(-1 / r, r), rep(1 / q, q))
+  S <- sigma2 * rho^abs(outer(d, d, '-')) +
+    sigma_b2 * t_int^2 * outer(d, d)
+  drop(t(w) %*% S %*% w)
+}
+
+pm_slope_var <- function(r, q, sigma2, rho, sigma_b2,
+                         t_int = 1) {
+  v <- ar1_var_change(r, q, 2, sigma2, rho, sigma_b2,
+                      t_int)
+  2 * v / (t_int * (q + 1) / 2)^2
+}
+
+moment_tab <- data.frame(sb2 = c(0, b))
+moment_tab$v_diff <- sapply(moment_tab$sb2, function(s) {
+  ar1_var_change(2, 2, 2, a, 0.5, s, tt)
+})
+moment_tab$v_direct <- sapply(moment_tab$sb2, function(s) {
+  direct_var_change(2, 2, a, 0.5, s, tt)
+})
+stopifnot(isTRUE(all.equal(moment_tab$v_diff,
+                           moment_tab$v_direct)))
+moment_tab$v_pm <- sapply(moment_tab$sb2, function(s) {
+  pm_slope_var(2, 2, a, 0.5, s, tt)
+})
+moment_tab$v_gls <- sapply(moment_tab$sb2, function(s) {
+  var_gamma_ar1(2, 2, 0, a, s, tt, 0.5)
+})
+v_moment <- moment_tab$v_diff[1]
+v_moment_b <- moment_tab$v_diff[2]
+v_pm0 <- moment_tab$v_pm[1]
+v_pm1 <- moment_tab$v_pm[2]
+v_gls0 <- moment_tab$v_gls[1]
+v_gls <- moment_tab$v_gls[2]
+
+knitr::kable(
+  moment_tab[, c('sb2', 'v_diff', 'v_pm', 'v_gls')],
+  col.names = c('$\\sigma_b^2$',
+                '$\\Var(\\bar X_K - \\bar X_0)$',
+                'Phase-mean $\\hat\\gamma$ (per pair)',
+                'GLS $\\hat\\gamma$ (per pair)'),
+  caption = paste0(
+    'Moment-based and GLS variances ($J_0=2$, ',
+    '$J_1=2$, $J_2=0$, $\\rho=0.5$, $\\sigma^2=1$, ',
+    '$t=1$). The two right columns estimate the ',
+    'same $\\gamma$.'),
+  booktabs = TRUE,
+  escape = FALSE,
+  digits = 3
+)
 ```
 
 # Relationship between the two approaches
 
-We note at the outset that the GLS approach (Section 3)
-and the moment-based approach (Section 4) compute
-different quantities. The GLS variance is the
-minimum-variance bound under the assumed model, whereas
-the moment-based variance is the variance of the simple
-averaged change-score estimator $\bar{d}_1 - \bar{d}_0$.
+The GLS approach (Section 3) and the moment-based
+approach (Section 4) compute different quantities. The
+GLS variance is the minimum-variance bound under the
+assumed model. The moment-based variance is the
+variance of the simple averaged change-score estimator
+$\bar{d}_1 - \bar{d}_0$.
 
-It is worth emphasizing that the two approaches do not
-coincide even when $\sigma_b^2 = 0$. At that boundary the
-GLS estimator still weights the change scores through the
-AR(1) residual covariance and estimates the
-slope-difference parameter $\gamma$, whereas the
-moment-based quantity is the variance of the unweighted
-phase-mean difference $\bar{X}_K - \bar{X}_0$. With
-$J_0 = 2$, $J_1 = 2$, $\rho = 0.5$, $\sigma^2 = 1$, and
-$\sigma_b^2 = 0$, the GLS variance is 0.636 while the
-moment-based variance is 1.219. When $\sigma_b^2 > 0$ the
-GLS estimator additionally exploits the random-slope
-structure of $\Sigma = R + ZGZ'$.
+The phase-mean difference $\bar{X}_K - \bar{X}_0$ is a
+level change. The GLS target $\gamma$ is a slope
+difference. Their raw variances are on different
+scales and should not be ranked against each other.
+The slope-scale phase-mean estimator of Section 4.2
+removes this difficulty. Table \@ref(tab:moment-based)
+gives both estimators of $\gamma$ at
+$J_0 = J_1 = 2$, $\rho = 0.5$, and $\sigma^2 = 1$.
+At $\sigma_b^2 = 0$ the per-pair variance is
+`r sprintf('%.3f', v_pm0)` for the phase-mean estimator
+and `r sprintf('%.3f', v_gls0)` for GLS. At
+$\sigma_b^2 = 1$ it is `r sprintf('%.3f', v_pm1)` and
+`r sprintf('%.3f', v_gls)`.
 
-The practical value of the moment-based computation is
-that it requires no specification of $\sigma_b^2$ and
-gives the exact variance of the simple pre-post
-difference that an analyst might report without fitting
-a mixed model. That said, it is not a bound on the GLS
-variance: at the parameters above, the moment-based value
-(1.219) lies between the GLS variance at $\sigma_b^2 = 0$
-(0.636) and at $\sigma_b^2 = 1$ (1.666). Because the two
-quantities are variances of different estimands, their
-ratio describes the cost of abandoning the mixed model
-rather than an efficiency ordering within it. We take up
-the relative-efficiency question in Paper 4.
+The moment-based variance needs $\sigma_b^2$ unless
+$\sigma_b^2 = 0$. The random slope adds
+$\sigma_b^2 t^2 (\bar{d}_K - \bar{d}_0)^2$ to the
+variance of the phase-mean difference. In the example
+this raises it from `r sprintf('%.3f', v_moment)` to
+`r sprintf('%.3f', v_moment_b)`. Equation
+\@ref(eq:moment-var) matches a direct computation from
+the full raw-outcome covariance, with and without the
+slope term. The GLS estimator removes most of the
+shared slope through the run-in contrast. The
+phase-mean estimator does not. This explains its large
+loss of efficiency when $\sigma_b^2 > 0$. Their ratio
+describes the cost of abandoning the mixed model. We
+take up the relative-efficiency question in Paper 4.
 
 # Robustness to correlation misspecification
 
-The practical question we address here is whether a
-trial designed under compound symmetry loses substantial
-efficiency when the true correlation is AR(1), and vice
-versa. Throughout this section the two structures are
-matched at a common nominal correlation parameter $\rho$;
-we note that the comparison, and its direction, depend on
-this matching convention.
+The practical question here is whether a trial designed
+under compound symmetry loses substantial efficiency
+when the true correlation is AR(1). We also ask the
+converse question. The answer depends on how the two
+structures are matched. We use two conventions.
 
-```{r robustness, fig.cap="Ratio of AR(1) to compound-symmetry variance at a matched nominal $\\rho$ for three run-in configurations ($J_1=2$, $J_2=0$, $\\sigma^2=1$, $\\sigma_b^2=1$). The ratio remains near or below one except at $J_0=4$ and small $\\rho$, where it peaks near 1.06."}
-rho_grid <- seq(0, 0.95, by = 0.05)
-r_values <- c(0, 2, 4)
+- **Convention A (equal error variance).** The
+  compound-symmetry variance is computed with
+  `var_gamma_matrix()` at the same $\sigma^2$. That
+  function has no correlation argument. Its $R$ is the
+  change-score covariance under independent raw errors
+  with variance $\sigma^2$. The 'compound-symmetry'
+  value is therefore the AR(1) value at $\rho = 0$.
+  Convention A compares AR(1) at $\rho$ with
+  independent errors of the same variance.
+- **Convention B (equal marginal variance and lag-one
+  correlation).** Compound symmetry is taken as in
+  Case 1, with marginal variance $\sigma^2$ and
+  correlation $\rho$. The independent-error variance is
+  then $(1-\rho)\sigma^2$. Both structures have the
+  same marginal variance and the same correlation
+  between adjacent visits.
 
-plot(NULL, xlim = c(0, 1), ylim = c(0, 1.25),
-     xlab = expression(rho),
-     ylab = expression(V[AR(1)] / V[CS]),
-     main = 'Variance ratio: AR(1) / Compound Symmetry')
-abline(h = 1, lty = 2, col = 'gray')
+Convention A is the implicit comparison when the
+Paper 1 formulas are used unchanged. Convention B
+matches the definition of compound symmetry in Section
+2.1.
 
-cols <- c('black', 'blue', 'red')
-for (i in seq_along(r_values)) {
-  r <- r_values[i]
-  v_cs <- var_gamma_matrix(r, 2, 0, a, b, tt)
-  ratios <- sapply(rho_grid, function(rho) {
-    if (rho == 0) return(1)
-    var_gamma_ar1(r, 2, 0, a, b, tt, rho) / v_cs
-  })
-  lines(rho_grid, ratios, col = cols[i], lwd = 2)
+```{r ratio-helpers}
+cs_var_a <- function(r, k, f, s2, sb2, t_int, rho) {
+  var_gamma_matrix(r, k, f, s2, sb2, t_int)
 }
-legend('bottomleft', legend = paste('J_0 =', r_values),
-       col = cols, lwd = 2, bty = 'n')
+cs_var_b <- function(r, k, f, s2, sb2, t_int, rho) {
+  var_gamma_matrix(r, k, f, (1 - rho) * s2, sb2, t_int)
+}
+ar1_ratio <- function(r, k, f, s2, sb2, t_int, rho,
+                      cs_fun) {
+  var_gamma_ar1(r, k, f, s2, sb2, t_int, rho) /
+    cs_fun(r, k, f, s2, sb2, t_int, rho)
+}
+n_from_var <- function(v, delta, alpha = 0.05,
+                       power = 0.90) {
+  za <- qnorm(1 - alpha / 2)
+  zb <- qnorm(power)
+  ceiling((za + zb)^2 * v / delta^2)
+}
 ```
+
+```{r robustness, fig.width = 7, fig.height = 3.6, fig.cap="Ratio of AR(1) to compound-symmetry variance as a function of $\\rho$ ($J_1=2$, $\\sigma^2=1$, $\\sigma_b^2=1$, $t=1$). Left: Convention A (equal error variance). Right: Convention B (equal marginal variance and lag-one correlation). Solid lines: $J_2=0$. Dashed lines: $J_2=1$. A ratio above one means compound symmetry understates the variance."}
+rho_grid <- seq(0.05, 0.95, by = 0.05)
+r_values <- c(0, 2, 4)
+cols <- c('black', 'blue', 'red')
+op <- par(mfrow = c(1, 2), mar = c(4, 4, 2, 1))
+for (conv in c('A', 'B')) {
+  cs_fun <- if (conv == 'A') cs_var_a else cs_var_b
+  plot(NULL, xlim = c(0, 1),
+       ylim = if (conv == 'A') c(0, 1.3) else c(0.8, 2.6),
+       xlab = expression(rho),
+       ylab = expression(V[AR(1)] / V[CS]),
+       main = paste('Convention', conv))
+  abline(h = 1, lty = 2, col = 'gray')
+  for (i in seq_along(r_values)) {
+    for (f in 0:1) {
+      ratios <- sapply(rho_grid, function(rho) {
+        ar1_ratio(r_values[i], 2, f, a, b, tt, rho,
+                  cs_fun)
+      })
+      lines(rho_grid, ratios, col = cols[i], lwd = 2,
+            lty = f + 1)
+    }
+  }
+  legend(if (conv == 'A') 'bottomleft' else 'topleft',
+         legend = paste('J_0 =', r_values),
+         col = cols, lwd = 2, bty = 'n')
+}
+par(op)
+
+fig_grid <- expand.grid(r = r_values, f = 0:1, rho = rho_grid)
+fig_grid$b <- mapply(function(r, f, rho) {
+  ar1_ratio(r, 2, f, a, b, tt, rho, cs_var_b)
+}, fig_grid$r, fig_grid$f, fig_grid$rho)
+fig_b_min_r2 <- min(fig_grid$b[fig_grid$r >= 2])
+fig_b_max <- max(fig_grid$b)
+fig_b_min <- min(fig_grid$b)
+```
+
+Under Convention A the ratio is below one except at
+$J_0 = 4$ with $\rho \le 0.4$ and, barely, at $J_0 = 2$
+with $\rho = 0.05$. Positive serial correlation reduces the
+residual variance of each change score,
+$R_{jj} = 2\sigma^2(1 - \rho^{|j|}) < 2\sigma^2$. The
+exception is many run-in visits with low to moderate
+$\rho$. There, correlation decay makes distant run-in
+visits less informative than independence treats them
+as being. Under Convention B the ratio exceeds one for
+every run-in design shown ($J_0 \ge 2$). It ranges from
+`r sprintf('%.2f', fig_b_min_r2)` to
+`r sprintf('%.2f', fig_b_max)`. Compound symmetry then
+understates the variance, by up to about a factor of
+two at $J_0 = 4$. Without run-in, the ratio is near
+one and falls to `r sprintf('%.2f', fig_b_min)` at
+high $\rho$. The direction of the comparison therefore
+depends on the matching convention.
+@jung2003 give GEE sample-size formulas for comparing
+slopes in repeated measurements, a related setting.
+<!-- TODO(author): check how Jung and Ahn (2003) match
+AR(1) and compound symmetry, and whether their direction
+agrees with Convention B. Not verified in remediation. -->
+
 
 # Numerical examples
 
@@ -459,42 +626,219 @@ sigma_b2_ad <- 0.9745
 t_ad <- 1.0
 delta_ad <- 0.25
 
-configs_ad <- expand.grid(r = 0:4, k = 2, f = 0)
-configs_ad$n_cs <- sapply(configs_ad$r, function(r) {
-  sample_size(r, 2, 0, sigma2_ad, sigma_b2_ad,
-              t_ad, delta_ad)
-})
-
 rho_ad <- 0.5
-configs_ad$n_ar1 <- sapply(configs_ad$r, function(r) {
-  v1 <- var_gamma_ar1(r, 2, 0, sigma2_ad, sigma_b2_ad,
-                      t_ad, rho_ad)
-  za <- qnorm(0.975)
-  zb <- qnorm(0.90)
-  ceiling((za + zb)^2 * v1 / delta_ad^2)
+configs_ad <- expand.grid(r = 0:4, k = 2, f = 0)
+n_for <- function(fun, ...) {
+  sapply(configs_ad$r, function(r) {
+    n_from_var(fun(r, 2, 0, sigma2_ad, sigma_b2_ad,
+                   t_ad, rho_ad, ...), delta_ad)
+  })
+}
+configs_ad$n_cs_a <- n_for(cs_var_a)
+configs_ad$n_cs_b <- n_for(cs_var_b)
+configs_ad$n_ar1 <- n_for(function(r, k, f, s2, sb2,
+                                   t_int, rho) {
+  var_gamma_ar1(r, k, f, s2, sb2, t_int, rho)
 })
+stopifnot(identical(
+  configs_ad$n_cs_a,
+  sapply(configs_ad$r, function(r) {
+    sample_size(r, 2, 0, sigma2_ad, sigma_b2_ad, t_ad,
+                delta_ad)
+  })
+))
 
 knitr::kable(
   configs_ad,
   col.names = c('$J_0$', '$J_1$', '$J_2$',
-                '$N$ (CS)', '$N$ (AR(1), $\\rho=0.5$)'),
+                '$N$ (CS, A)', '$N$ (CS, B)',
+                '$N$ (AR(1))'),
   caption = paste0(
     'Sample size per group (MIRIAD parameters, ',
-    '$\\Delta=', delta_ad, '$, 90\\% power) under ',
-    'compound symmetry vs AR(1).'),
+    '$\\Delta=', delta_ad, '$, 90\\% power, ',
+    '$\\rho=', rho_ad, '$) under compound symmetry ',
+    '(Conventions A and B) and AR(1).'),
   booktabs = TRUE,
   escape = FALSE
 )
+
+red_a <- 100 * (1 - configs_ad$n_ar1 / configs_ad$n_cs_a)
+inc_b <- 100 * (configs_ad$n_ar1 / configs_ad$n_cs_b - 1)
+fmt1 <- function(x) sprintf('%.1f', x)
+
+# Frost et al. attach the 0.0025 scan error to each
+# measured change; recompute with that error kept
+# independent across change scores.
+gls_var_R <- function(r, R) {
+  des <- build_design(r, 2, 0, t_ad)
+  Si <- solve(R + sigma_b2_ad * des$Z %*% t(des$Z))
+  M <- t(des$X_trt) %*% Si %*% des$X_trt +
+    t(des$X_plc) %*% Si %*% des$X_plc
+  solve(M)[des$ncol_X, des$ncol_X]
+}
+n_split <- t(sapply(configs_ad$r, function(r) {
+  p <- r + 2
+  d_all <- c(if (r > 0) seq(-r, -1), 1:2)
+  e_I <- 0.0025 * diag(p)
+  c(cs = n_from_var(gls_var_R(r, build_R_matrix(p, 0.3338) +
+                                e_I), delta_ad),
+    ar1 = n_from_var(gls_var_R(r, build_R_matrix_ar1(
+      p, 0.3338, rho_ad, d_all) + e_I), delta_ad))
+}))
+max_split_diff <- max(abs(n_split[, 'cs'] - configs_ad$n_cs_a),
+                      abs(n_split[, 'ar1'] - configs_ad$n_ar1))
 ```
 
-At the matched nominal $\rho = 0.5$, we see that the
-AR(1) sample sizes are smaller than the
-compound-symmetric ones at every $J_0$, by 3.6\%
-($J_0 = 0$) to 36.4\% ($J_0 = 1$). Positive serial
-correlation reduces the residual variance of each change
-score ($R_{jj} = 2\sigma^2(1 - \rho^{|j|}) < 2\sigma^2$),
-so the compound-symmetric calculation, which corresponds
-to independent raw errors, is conservative here.
+Under Convention A, the AR(1) sample sizes at
+$\rho = 0.5$ are smaller than the compound-symmetric
+ones at every $J_0$. The reduction ranges from
+`r fmt1(min(red_a))`\% to `r fmt1(max(red_a))`\%. It
+is not monotone in $J_0$. It peaks at
+$J_0 = `r configs_ad$r[which.max(red_a)]`$ and then
+falls as more distant run-in visits are added. Under
+Convention B the order reverses. The AR(1) sample
+sizes are `r fmt1(min(inc_b))`\% to
+`r fmt1(max(inc_b))`\% larger than the
+compound-symmetric ones.
+
+The MIRIAD residual combines a between-visit component
+(0.3338) and a scan measurement error (0.0025). Here
+both are given the AR(1) structure. In
+@frost2008 the measurement error attaches to each
+measured change and is independent. The combined
+residual only approximates that structure.
+We checked the effect here by keeping the 0.0025
+component independent across change scores. The
+Convention A and AR(1) sample sizes in this table then
+change by at most `r max_split_diff` participant per
+group.
+
+## Other design slices
+
+The results above use $J_1 = 2$ and $J_2 = 0$.
+Table \@ref(tab:design-slices) extends the comparison
+to longer treatment periods and to common close
+observations.
+
+```{r design-slices}
+slices <- expand.grid(f = 0:2, k = 2:4)[, c('k', 'f')]
+rho_fine <- seq(0.05, 0.95, by = 0.05)
+slice_stats <- t(mapply(function(k, f) {
+  grid <- expand.grid(r = 0:4, rho = rho_fine)
+  ra <- mapply(function(r, rho) {
+    ar1_ratio(r, k, f, sigma2_ad, sigma_b2_ad, t_ad,
+              rho, cs_var_a)
+  }, grid$r, grid$rho)
+  rb <- mapply(function(r, rho) {
+    ar1_ratio(r, k, f, sigma2_ad, sigma_b2_ad, t_ad,
+              rho, cs_var_b)
+  }, grid$r, grid$rho)
+  i <- which.max(ra)
+  low <- rb < 1
+  c(max_a = ra[i], r_at = grid$r[i], rho_at = grid$rho[i],
+    share_a = mean(ra < 1),
+    min_b = min(rb), min_b_r2 = min(rb[grid$r >= 2]),
+    max_b = max(rb),
+    b_low_rmax = if (any(low)) max(grid$r[low]) else NA,
+    b_low_rhomin = if (any(low)) min(grid$rho[low]) else NA)
+}, slices$k, slices$f))
+slice_tab <- cbind(slices, as.data.frame(slice_stats))
+max_a_all <- max(slice_tab$max_a)
+max_a_k2 <- max(slice_tab$max_a[slice_tab$k == 2])
+share_a <- mean(slice_tab$share_a)
+min_b_all <- min(slice_tab$min_b)
+min_b_r2 <- min(slice_tab$min_b_r2)
+max_b_all <- max(slice_tab$max_b)
+b_low_k <- unique(slice_tab$k[!is.na(slice_tab$b_low_rmax)])
+b_low_rmax <- max(slice_tab$b_low_rmax, na.rm = TRUE)
+b_low_rhomin <- min(slice_tab$b_low_rhomin, na.rm = TRUE)
+slice_tab <- slice_tab[, c('k', 'f', 'max_a', 'r_at',
+                           'rho_at', 'min_b', 'max_b')]
+
+knitr::kable(
+  slice_tab,
+  col.names = c('$J_1$', '$J_2$', 'Max ratio (A)',
+                '$J_0$ at max', '$\\rho$ at max',
+                'Min ratio (B)', 'Max ratio (B)'),
+  caption = paste0(
+    'AR(1) to compound-symmetry variance ratios over ',
+    '$J_0 \\in \\{0,\\ldots,4\\}$ and ',
+    '$\\rho \\in \\{0.05,\\ldots,0.95\\}$ (MIRIAD ',
+    'parameters). A ratio above one means compound ',
+    'symmetry understates the variance.'),
+  booktabs = TRUE,
+  escape = FALSE,
+  digits = c(0, 0, 3, 0, 2, 3, 3)
+)
+```
+
+Under Convention A, the ratio is below one in
+`r round(100 * share_a)`\% of the grid cells. The
+largest understatement by compound symmetry is
+`r fmt1(100 * (max_a_k2 - 1))`\% for $J_1 = 2$. It
+grows with $J_1$, to `r fmt1(100 * (max_a_all - 1))`\%
+at $J_1 = 4$. In every slice the maximum is at
+$J_0 = 4$, and it moves from $\rho = 0.2$ toward
+$\rho = 0.4$ as $J_1$ grows. The anticonservative
+regime under Convention A is therefore narrow only for
+short treatment periods. Under
+Convention B, the ratio exceeds one whenever
+$J_0 \ge 2$. It ranges from
+`r sprintf('%.2f', min_b_r2)` to
+`r sprintf('%.2f', max_b_all)` there, and it grows with
+$J_1$. The ratio falls below one only with
+$J_0 \le `r b_low_rmax`$,
+$J_1 = `r paste(b_low_k, collapse = ', ')`$, and
+$\rho \ge `r b_low_rhomin`$. Its minimum there is
+`r sprintf('%.2f', min_b_all)`. Common close
+observations do not change these patterns
+qualitatively.
+
+## Dependence on the slope-to-noise ratio
+
+```{r slope-noise, fig.width = 7, fig.height = 3.6, fig.cap="Ratio of AR(1) to compound-symmetry variance as a function of the slope-to-noise ratio $\\sigma_b^2 t^2/\\sigma^2$ ($\\sigma^2=1$, $t=1$, $\\rho=0.9$, $J_1=2$, $J_2=0$). Left: Convention A. Right: Convention B."}
+sb2_grid <- 10^seq(-2, 2, by = 0.25)
+op <- par(mfrow = c(1, 2), mar = c(4, 4, 2, 1))
+for (conv in c('A', 'B')) {
+  cs_fun <- if (conv == 'A') cs_var_a else cs_var_b
+  plot(NULL, xlim = range(sb2_grid), log = 'x',
+       ylim = if (conv == 'A') c(0, 1.1) else c(0.8, 2.4),
+       xlab = expression(sigma[b]^2 * t^2 / sigma^2),
+       ylab = expression(V[AR(1)] / V[CS]),
+       main = paste('Convention', conv))
+  abline(h = 1, lty = 2, col = 'gray')
+  for (i in seq_along(r_values)) {
+    ratios <- sapply(sb2_grid, function(s) {
+      ar1_ratio(r_values[i], 2, 0, 1, s, 1, 0.9, cs_fun)
+    })
+    lines(sb2_grid, ratios, col = cols[i], lwd = 2)
+  }
+  legend('topleft', legend = paste('J_0 =', r_values),
+         col = cols, lwd = 2, bty = 'n')
+}
+par(op)
+
+v_lim <- sapply(c(1e2, 1e4, 1e6), function(s) {
+  var_gamma_ar1(2, 2, 0, 1, s, 1, 0.5)
+})
+```
+
+Figure \@ref(fig:slope-noise) varies the slope variance
+at $\rho = 0.9$. Without run-in ($J_0 = 0$), the ratio
+moves toward one as $\sigma_b^2 t^2/\sigma^2$ grows,
+under both conventions. With run-in ($J_0 = 2, 4$), it
+does not. Under Convention A the ratio stays well below
+one, and under Convention B it stays well above one.
+The reason is algebraic. With run-in, $\hat\gamma$ is a
+contrast of within-participant slopes. The random slope
+largely cancels from that contrast, so $R$ continues to
+drive the variance. For example, at $J_0 = 2$,
+$\rho = 0.5$, and $\sigma^2 = 1$, $\Var(\hat\gamma)$ is
+`r sprintf('%.3f', v_lim[1])`,
+`r sprintf('%.3f', v_lim[2])`, and
+`r sprintf('%.3f', v_lim[3])` at $\sigma_b^2 = 10^2$,
+$10^4$, and $10^6$. It approaches a finite limit set by
+$R$ alone.
 
 ## Sensitivity to rho
 
@@ -532,75 +876,89 @@ legend('topright', legend = paste('J_0 =', r_values),
 # Discussion
 
 The central practical question is when the
-compound-symmetry formulas of Paper 1 can be used in
-place of the AR(1) formulas derived here. The numerical
-comparisons indicate that the answer is governed by the
-same slope-to-noise ratio $\sigma_b^2 t^2 / \sigma^2$ that
-governs the value of run-in observations themselves. When
-this ratio is large, the random slope term $Z G Z'$
-dominates the change-score covariance
-$\Sigma = R + Z G Z'$, the residual term $R$ contributes
-little, and the choice between an AR(1) and a
-compound-symmetric $R$ is largely immaterial. When the
-ratio is small, on the other hand, the residual term
-dominates and the correlation structure becomes the
-leading determinant of efficiency.
+compound-symmetry formulas of Paper 1 can replace the
+AR(1) formulas derived here. Without run-in, the
+slope-to-noise ratio $\sigma_b^2 t^2 / \sigma^2$
+largely settles the question. When it is large, the
+random slope dominates $\Sigma = R + Z G Z'$, and the
+choice of $R$ matters little. With run-in this is no
+longer true (Figure \@ref(fig:slope-noise)). The run-in
+contrast removes most of the random slope from
+$\hat\gamma$. As a result, $R$ drives the variance at
+any slope-to-noise ratio. The correlation structure
+therefore matters most in the run-in designs that
+motivate this compendium.
 
-The direction of the error matters for trial design. When
-the two structures are matched at a common nominal
-$\rho$, positive serial correlation reduces the residual
-variance of every change score
-($R_{jj} = 2\sigma^2(1 - \rho^{|j|})$), so the AR(1)
-variance lies below the compound-symmetric value for most
-configurations, and the compound-symmetric sample size is
-conservative. In the MIRIAD example at $\rho = 0.5$ the
-AR(1) sample sizes are 4 to 36 percent smaller than the
-compound-symmetric ones, and the gap widens as $\rho$
-grows. The exception is a narrow regime with many run-in
-observations and low autocorrelation ($J_0 = 4$,
-$\rho \approx 0.2$), where correlation decay makes
-distant run-in observations less informative than
-compound symmetry credits them to be. There the
-compound-symmetric formula understates the variance, by
-at most about 6 percent in the configurations examined.
-We emphasize that both statements are specific to the
-common-nominal-$\rho$ matching convention; matching the
-structures on, for example, a common lag-one change-score
-correlation would alter the comparison.
+The direction of the error depends on how the two
+structures are matched. Under Convention A, compound
+symmetry stands for independent errors with the same
+variance. Positive serial correlation then lowers the
+variance of every change score. The Paper 1 sample
+size is then conservative in
+`r round(100 * share_a)`\% of the grid cells we
+examined. The exception is many run-in visits with low
+to moderate $\rho$. There, compound symmetry
+understates the variance by up to
+`r fmt1(100 * (max_a_k2 - 1))`\% for $J_1 = 2$ and
+by up to `r fmt1(100 * (max_a_all - 1))`\% for
+$J_1 = 4$. Under Convention B, the two structures
+share the marginal variance and the lag-one
+correlation. Then compound symmetry understates the
+variance in every design with $J_0 \ge 2$ that we
+examined. In the MIRIAD example at $\rho = 0.5$ with
+$J_1 = 2$, AR(1) needs `r fmt1(min(inc_b))`\% to
+`r fmt1(max(inc_b))`\% more participants. Over the
+whole grid the variance ratio reaches
+`r sprintf('%.1f', max_b_all)`, at $J_0 = 4$,
+$J_1 = 4$, and high $\rho$.
+Convention B matches the usual definition of compound
+symmetry. In our view it is the more natural
+comparison when $\sigma^2$ is a total residual
+variance and $\rho$ an estimated raw correlation.
+Convention A applies when the $\sigma^2$ given to the
+Paper 1 formulas already excludes the
+between-participant intercept variance.
+@morgan2023 examine a different assumption in
+rate-of-change sample-size calculations, namely
+linearity of the mean trajectory.
 
-For applied use, we recommend the following. First, at a
-matched nominal $\rho$, the compound-symmetry formula of
-Paper 1 is conservative for most designs and can serve as
-a convenient default; the AR(1) formula then refines the
-sample size downward. Second, when the design places many
-run-in observations before randomization and the expected
-autocorrelation is low, the AR(1) formula should be used
-directly, because the compound-symmetric formula can
-understate the variance by up to about 6 percent in that
-regime. Third, when the correlation structure cannot be
-pinned down from prior data, evaluating the AR(1) formula
-over a plausible range of $\rho$ and taking the largest
-resulting variance yields a safe sample size. Finally, we
-note that the moment-based computation of Section 4
-addresses the simple pre-post estimator and is not a
-bound on the GLS variance.
+For applied use, we recommend the following. First,
+the Paper 1 formulas should not be assumed
+conservative under serial correlation. Whether they are
+depends on what $\sigma^2$ and $\rho$ represent.
+Second, when serial correlation is plausible, the AR(1)
+formula should be used directly, with $\sigma^2$
+defined as the marginal residual variance. Third, the
+correlation structure may not be pinned down from prior
+data. In that case one may evaluate the AR(1) formula
+over a plausible range of $\rho$ and take the largest
+variance. This guards against misspecification of
+$\rho$ within the AR(1) family only. It does not guard
+against other structures, such as a Toeplitz or
+damped-exponential form. Finally, the moment-based
+computation of Section 4 addresses the simple
+phase-mean estimator. On the slope scale it is a
+linear unbiased estimator of $\gamma$ from the same
+change scores. Its variance is therefore an upper
+bound on the GLS variance when $\Sigma$ is known.
+That bound is loose when $\sigma_b^2 > 0$.
 
 **Scope: balanced designs only.** All results above assume
 that every participant contributes the same number of
-run-in ($J_0$) and common close ($J_2$) observations. When
-participants differ in $J_{0,i}$ or $J_{2,i}$ (for
-example, staggered enrollment with a fixed calendar close
-date), the total variance is a weighted sum across strata,
-$n^{-2}\sum_{s=1}^{S} n_s\,\Var(X_K-X_0)\vert_{J_0=J_{0,s},\,
-J_2=J_{2,s}}$, evaluated stratum-by-stratum with the
-compound-symmetry or AR(1) formulas derived above and
-combined by the delta method. This stratified extension is
-straightforward in principle for the compound-symmetry
-route, since each stratum uses the moment-based formula of
-Section 4 directly, but it has not been derived or
-numerically verified here for either correlation
-structure, and we do not claim it in the results above.
-Unbalanced-visit designs are left to future work.
+run-in ($J_0$) and common close ($J_2$) observations.
+Participants may differ in $J_{0,i}$ or $J_{2,i}$ (for
+example, under staggered enrollment with a fixed calendar
+close date). For the moment-based estimator, the
+variance of the pooled mean is then a weighted sum
+across strata,
+$n^{-2}\sum_{s=1}^{S} n_s\,\Var(\bar X_K-\bar X_0)\vert_{J_0=J_{0,s},\,
+J_2=J_{2,s}}$. No delta method is needed. For the GLS
+estimator of the main results, the per-stratum
+information matrices add instead. The variance is the
+inverse of their sum. Neither extension has been
+derived in detail or numerically verified here, and we
+do not claim it in the results above. Unbalanced-visit
+designs are left to future work.
 
 # Conflict of interest
 
@@ -612,28 +970,32 @@ This work received no specific funding.
 
 # Data availability statement
 
-The `runinpower` R package implementing the AR(1)
-variance formulas (`covariance-ar1.R`), the validation
-tests, and the shared bibliography across the four-paper
-compendium are openly available in the project repository
-at
+The `runinpower` R package implements the AR(1)
+variance formulas (`covariance-ar1.R`). The package, the
+validation tests, and the shared bibliography across the
+four-paper compendium are openly available in the
+project repository at
 [https://github.com/rgt47/runinpower](https://github.com/rgt47/runinpower).
 Specific paths are listed in the Reproducibility section
 below.
 
 # Reproducibility
 
-This manuscript was rendered with R 4.4.x. The principal
-packages used are the in-package `runinpower` source (the
-AR(1) machinery is in `covariance-ar1.R`), `tinytest`
-(testing harness), and `rmarkdown` plus `bookdown` for the
-manuscript build.
+This manuscript was rendered with
+`r R.version.string` and `runinpower` version
+`r as.character(packageVersion('runinpower'))`. The
+render wrapper records the git commit in the page
+footer. The principal packages are the in-package
+`runinpower` source,
+`tinytest` (the testing harness), and `rmarkdown` plus
+`bookdown` for the manuscript build. The AR(1) machinery
+is in `covariance-ar1.R`.
 
 **Random-number generator.** The AR(1) variance formulas
 are deterministic given fixed input parameters. No
 random-number generation is used anywhere in this
-manuscript, so re-running the code chunks reproduces
-every table and figure exactly.
+manuscript. As a result, re-running the code chunks
+reproduces every table and figure exactly.
 
 **Data and code availability.** The R package source is
 at `R/`. The companion manuscripts (Papers 1, 3, 4) are at

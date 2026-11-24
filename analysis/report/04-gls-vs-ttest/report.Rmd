@@ -5,67 +5,54 @@ title: |
 author: "Ronald G. Thomas, Ph.D.\\thanks{Wertheim School of Public Health, UCSD; ORCID: 0000-0003-1686-4965}"
 date: '`r format(Sys.Date(), "%B %d, %Y")`'
 abstract: |
-  **Background.** Three estimators of the treatment effect
-  are in routine use for longitudinal trials with run-in
-  observations. The GLS estimator, under the linear mixed
-  model, exploits the full covariance structure to extract
-  maximum information from all observations. The ANCOVA
-  estimator regresses post-randomization means on the run-in
-  mean as a covariate, without specifying the random-effects
-  covariance. The averaged change-score estimator computes a
-  simple difference of phase means and applies a $t$-test,
-  requiring no variance-component estimation. To the best of
-  our knowledge, the relative efficiency of these estimators
-  under correct and misspecified models has not been
-  comprehensively characterized.
-  **Methods.** We derive the variance of the three
-  estimators as a function of the trial design
-  $(J_0, J_1, J_2)$ and the variance parameters
-  $(\sigma^2, \sigma_b^2)$. The derivation proceeds via the
-  Woodbury-based variance formulas of Paper 1 in this
-  compendium, plus closed-form expressions for the ANCOVA
-  and averaged-change-score variances under the same
-  random-slopes model. We assess robustness to
-  misspecification of the within-subject covariance ($R$)
-  and the random-effects covariance ($G$) analytically,
-  through sandwich variances. We also run a Monte Carlo
-  simulation under compound symmetry that evaluates the
-  estimators alongside a GLS analysis that misstates the
-  random-slope variance.
-  **Results.** We make all comparisons on the common
-  estimand scale, rescaling the averaged and ANCOVA
-  contrasts to unbiasedness for the treatment effect
-  $\gamma$. Under correct specification, we find GLS
-  $\le$ ANCOVA $\le$ averaged in variance, with no
-  violations over a 115-cell grid of designs and
-  signal-to-noise ratios. The efficiency penalty of the
-  simpler estimators is substantial in run-in designs with
-  multiple treatment-period visits. At
-  $(J_0, J_1, J_2) = (2, 2, 0)$, the relative efficiency of
-  ANCOVA versus GLS ranges from 0.64 to 0.81 across
-  signal-to-noise ratios, an efficiency loss of 19\% to
-  36\%. Relative efficiency above 0.95 occurs only in
-  single-post-visit run-in designs ($J_1 = 1$, $J_2 = 0$),
-  and in designs without run-in or common close
-  ($J_0 = 0$, $J_2 = 0$) at high signal-to-noise. In the
-  MIRIAD-based example, the ANCOVA sample size exceeds the
-  GLS sample size by up to a factor of roughly 2.6 among
-  run-in designs, and the averaged sample size by up to a
-  factor of roughly 45. Under the $G$ and $R$
-  misspecifications studied, GLS never loses its advantage
-  over the simpler estimators. That is, the misspecified-GLS
-  sandwich variance peaks at 5.3, against an
-  averaged-estimator variance of 8.9 at the reference
-  design.
-  **Conclusions.** We conclude that GLS is the efficient
-  estimator under correct specification, and that its
-  advantage survives the covariance misspecifications
-  examined here. The averaged change-score estimator
-  remains useful as a fully prespecified robust benchmark
-  and a teaching tool. One open robustness question, which
-  we do not study here, is whether feasible GLS with
-  variance components estimated from small samples retains
-  this advantage.
+  **Background.** Several estimators of the treatment
+  effect are used in longitudinal trials with run-in
+  observations. GLS under the linear mixed model weights
+  the data by the full covariance. ANCOVA regresses the
+  post-randomization mean on the run-in mean. The
+  averaged change-score estimator compares phase means
+  with a $t$-test. A slope-change summary compares each
+  participant's change in slope. This paper compares
+  their efficiency in a run-in random-slope model.
+  **Methods.** The estimand is the difference in slopes
+  $\gamma$. All contrasts are rescaled to be unbiased for
+  $\gamma$. Variances are computed from exact matrix
+  expressions over designs $(J_0, J_1, J_2)$ and ratios
+  $\sigma_b/\sigma$. Misspecified random-slope and
+  residual covariances are studied through sandwich
+  variances. We also examine a plateauing treatment
+  effect. Two simulations are run, one with known and
+  one with REML-estimated variance components.
+  **Results.** GLS has the smallest variance in all 115
+  design-by-ratio cells. ANCOVA always beats the averaged
+  estimator. At $(2,2,0)$ the efficiency of
+  ANCOVA relative to GLS is 0.64 to 0.81. In the slices
+  examined it falls, not rises, as visits are added. In
+  run-in designs the averaged contrast retains the random
+  slope. Its loss therefore grows without bound in
+  $\sigma_b/\sigma$. The
+  slope-change estimator removes the random slope. In
+  the MIRIAD example, among run-in designs, ANCOVA needs
+  up to 2.6 times the GLS sample size. The averaged
+  estimator needs up to 45 times. The slope change needs
+  1.1 to 1.7 times without a common close. Misspecified
+  GLS stays ahead of the averaged estimator. It falls
+  behind ANCOVA in two settings. One is an assumed
+  random-slope variance below about a quarter of the
+  truth. The other is strongly autocorrelated raw errors
+  without rescaling of the working variance. With
+  estimated components and 20 or 50 participants per
+  arm, REML GLS kept its power advantage. Its coverage
+  was 0.93 to 0.97. Under a plateauing effect the
+  estimators target different quantities.
+  **Conclusions.** GLS is the preferred analysis when the
+  linear mean model and the covariance model are
+  credible. Among the simple analyses, the slope-change
+  $t$-test is preferred with two or more run-in visits
+  and large slope variance. The averaged contrast is not
+  a suitable estimator of a slope difference. Whether
+  the GLS advantage holds under a misspecified truth
+  with estimated components remains to be studied.
 output:
   bookdown::pdf_document2:
     latex_engine: xelatex
@@ -113,17 +100,21 @@ The GLS estimator $\hat\gamma_{\text{GLS}} =
 (X'\Sigma^{-1}X)^{-1}X'\Sigma^{-1}\mathbf{c}$ is the
 best linear unbiased estimator (minimum variance among
 linear unbiased estimators) when $\Sigma$ is known. In
-practice, however, $\Sigma$ must be estimated, and the
-efficiency of the feasible GLS estimator depends on the
-accuracy of that estimation. With small sample sizes or
-short follow-up, variance component estimates can be
-unstable, and this instability may erode the
-theoretical advantage of GLS.
+practice, however, $\Sigma$ must be estimated. The
+efficiency of the feasible GLS estimator then depends on
+the accuracy of that estimation. With small sample sizes
+or short follow-up, variance component estimates can be
+unstable. This instability may erode the theoretical
+advantage of GLS. The model-based standard error then
+also understates the true sampling variability
+[@kackar1984]. @kenward1997 proposed a small-sample
+correction for this. @chen2018 compared a slope model
+with MMRM by simulation in Alzheimer's disease trials.
 
-The averaged change-score approach, by contrast,
-sidesteps variance component estimation entirely. For a
+The averaged change-score approach, by contrast, avoids
+variance component estimation entirely. Consider a
 trial with $J_0$ run-in and $J_2$ common close
-observations, the estimator is:
+observations. The estimator is:
 \begin{equation}
   \hat\gamma_{\text{avg}} = \bar{d}_1 - \bar{d}_0
 \end{equation}
@@ -136,11 +127,11 @@ where
 \end{equation}
 is the difference of the post-randomization and run-in
 means for participant $i$. We note that the baseline
-visit is the change-score reference and cancels, so it
-enters neither average; this matches the contrast
-implemented in `var_gamma_avg()`. Throughout, the code
-and figure parameters use $(r, k, f)$ for the design
-counts, with the correspondence $J_0 = r$ (run-in),
+visit is the change-score reference and cancels. It
+therefore enters neither average. This matches the
+contrast implemented in `var_gamma_avg()`. Throughout,
+the code and figure parameters use $(r, k, f)$ for the
+design counts. The correspondence is $J_0 = r$ (run-in),
 $J_1 = k$ (treatment period), and $J_2 = f$ (common
 close). The prose and table headers, on the other hand,
 use $(J_0, J_1, J_2)$.
@@ -149,29 +140,37 @@ The debate between change-score and ANCOVA analyses has
 a long history [@senn2006; @vanbreukelen2006;
 @crager1987]. @yang2001 provided a formal efficiency
 comparison for pretest-posttest designs. The closest
-antecedent to the present work is @frison1992, who
+antecedent to the present work is @frison1992. They
 derived the relative efficiency of post-treatment,
 change-score, and ANCOVA analyses when several baseline
-measurements are available, and @frison1997, who
-extended the treatment to repeated post-treatment
-measurements. Their ordering, that ANCOVA on the mean of
-the available baselines dominates the change score,
-which in turn dominates the raw post-treatment
-comparison, is the qualitative result that the ordering
-established in Section 3.1 specializes. What is new
-here is not the ordering itself but the closed-form
-relative efficiencies in the run-in random-slope
-parameterization. Specifically, the efficiency margins
-are obtained as explicit functions of the design counts
-$(J_0, J_1, J_2)$ and the signal-to-noise ratio
-$\sigma_b/\sigma$; the analysis covers a post-treatment
-common close phase absent from the Frison-Pocock
-setting; and the estimand is a difference of slopes
-rather than a difference of means. Within the run-in
-literature, @hu2021 derived GLS power formulas for
-trials with pre-randomization observations, and we take
-this as the efficient benchmark against which the
-simpler estimators are measured. @liu2009 and @lu2010
+measurements are available. @frison1997 then extended
+the treatment to repeated post-treatment measurements.
+In their ordering, ANCOVA on the mean of the available
+baselines dominates both the change score and the raw
+post-treatment comparison. The change score is not
+uniformly better than the post-treatment comparison. It
+wins only when the pre-post correlation is high enough
+(above 0.5 when the two variances are equal). The
+ordering established in Section \@ref(sec-analytic) is
+a special case of this qualitative result. For a
+linearly divergent effect, @frison1997 also recommended
+summary statistics based on each participant's slope.
+We include such a slope-change summary as a fourth
+estimator. The ordering of the first three is not new.
+What is new here is the set of exact relative
+efficiencies in the run-in random-slope
+parameterization. They are evaluated numerically from
+matrix expressions, as functions of the design counts
+$(J_0, J_1, J_2)$ and the
+signal-to-noise ratio $\sigma_b/\sigma$. The analysis
+also covers a post-treatment common close phase, which
+is absent from the Frison-Pocock setting. Finally, the
+estimand is a difference of slopes rather than a
+difference of means. Within the run-in literature,
+@hu2021 derived GLS power formulas for trials with
+pre-randomization observations. We take this as the
+efficient benchmark for the simpler estimators.
+@liu2009 and @lu2010
 compared baseline-as-covariate against
 baseline-as-response (constrained longitudinal data
 analysis). @tsiatis2008 developed a semiparametric
@@ -183,62 +182,107 @@ pretest-posttest designs. @coffman2016 addressed
 conditioning on baseline in longitudinal RCTs. @wang2019
 proposed the two-period approach for run-in trials.
 
-We note that the averaged change-score estimator
-studied here is distinct from (and less efficient than)
-the constrained longitudinal data analysis (cLDA)
-estimator of @liang2000 and @lu2010, which includes
-baseline in the response vector with a common-mean
-constraint. The cLDA estimator uses the full covariance
-structure without requiring specification of the random
-effects distribution $G$, placing it between the
-averaged estimator and GLS in the efficiency ordering.
-@funatogawa2020 extended the cLDA framework to pre-
-and post-treatment measurements with equal baseline
-assumptions. A full comparison including cLDA is beyond
-the scope of this paper, but it represents a natural
-extension of the present work.
+The averaged change-score estimator studied here is
+distinct from the constrained longitudinal data analysis
+(cLDA) estimator of @liang2000 and @lu2010. The cLDA
+estimator includes baseline in the response vector with
+a common-mean constraint. It therefore analyzes the raw
+outcomes, not the change scores. Paper 1 of this
+compendium computes its variance under a raw-outcome
+model with a random intercept. There, cLDA is never less
+efficient than the change-score GLS estimator. The two
+agree as the random-intercept variance grows. The
+change-score model of this paper has no intercept
+parameter, so cLDA lies outside the comparison made
+here. @funatogawa2020 extended the cLDA framework to
+pre- and post-treatment measurements with equal baseline
+assumptions.
 
-The `longpower` R package [@iddi2022] provides the
-CRAN reference implementation of power calculations for
-the GLS / REML-based slope-comparison estimator,
-covering the Liu-Liang [@liuliang1997], Diggle
-[@diggle2002], and Edland [@ard2011] formulations.
-These routines correspond to the $\hat\gamma_{\text{GLS}}$
-estimator studied here under correct specification and
-constitute the Paper 1 baseline, extended in this paper
-by run-in and common close observations. However,
-`longpower` does not cover the ANCOVA-on-run-in-mean
-estimator or the averaged change-score $t$-test, nor
-does it characterize the efficiency loss from
-misspecification of $G$ or $R$. The comparison developed
-here therefore complements `longpower` in two ways: (i)
-it orders the three candidate estimators under correct
-specification, and (ii) it quantifies the efficiency
-margin that GLS retains under the misspecifications of
-$G$ and $R$ studied below.
+The `longpower` R package [@iddi2022] is the CRAN
+reference implementation of power calculations for the
+GLS / REML-based slope-comparison estimator. It covers
+the Liu-Liang [@liuliang1997], Diggle [@diggle2002], and
+Edland [@ard2011] formulations. These routines
+correspond to the $\hat\gamma_{\text{GLS}}$ estimator
+studied here under correct specification. They form the
+Paper 1 baseline, which this paper extends with run-in
+and common close observations. However, `longpower`
+does not cover the ANCOVA-on-run-in-mean estimator or
+the averaged change-score $t$-test. Nor does it
+characterize the efficiency loss from misspecification
+of $G$ or $R$. The comparison developed here therefore
+complements `longpower` in two ways. (i) It compares
+GLS with three simpler estimators under correct
+specification. (ii) It compares misspecified GLS with
+correctly specified GLS and with the simpler estimators
+under the misspecifications of $G$ and $R$ studied
+below.
 
-# Three estimators
+# Estimators
+
+## Model and estimand {#sec-model}
+
+We begin with the model that every estimator below
+shares. Visits are equally spaced at interval $t$. The
+outcome is change from the randomization visit. Run-in
+visits sit at times $-J_0 t, \dots, -t$, and
+post-randomization visits at $t, \dots, (J_1 + J_2)t$.
+For participant $i$ in arm $g_i \in \{0, 1\}$, the
+change score at time $s_j$ is
+\begin{equation}
+  Y_{ij} = \delta s_j \mathbb{1}(s_j < 0)
+    + \beta s_j \mathbb{1}(s_j > 0)
+    + \gamma g_i a_j + b_i s_j + e_{ij}.
+  \label{eq:mean-model}
+\end{equation}
+Here $\delta$ and $\beta$ are the run-in and
+post-randomization slopes, common to both arms. The
+accrued effect $a_j$ equals $s_j$ during treatment and
+stays at $J_1 t$ during the common close. The random
+slope $b_i$ has variance $\sigma_b^2$. There is no
+intercept, because change from baseline removes it.
+The raw outcomes have independent errors with variance
+$\sigma^2$. Every change score shares the baseline
+error, so $\Var(\mathbf{e}_i) = R = \sigma^2(I + J)$.
+That is, the residual correlation is fixed at 0.5. The
+marginal covariance is $\Sigma = R + \sigma_b^2
+\mathbf{z}\mathbf{z}'$, with $\mathbf{z}$ the vector
+of visit times.
+
+The estimand is $\gamma$, the difference in slope
+between arms during treatment. Equivalently, it is the
+between-arm difference at the end of treatment divided
+by $J_1 t$. This equivalence needs the effect to accrue
+linearly. Section \@ref(sec-mean-misspec) examines what
+each estimator targets when it does not. All variances
+in this paper are per pair, that is, for one
+participant per arm. With $m$ per arm, divide by $m$.
 
 ## GLS under the mixed model
 
 We begin with the GLS estimator. From @frost2008, the
 per-pair variance is the $(\gamma, \gamma)$ element of
 $(X'\Sigma^{-1}X)^{-1}$ with $\Sigma = R + ZGZ'$
-[@laird1982; @verbeke2000], computed via the Woodbury
-identity.
+[@laird1982; @verbeke2000]. We compute it via the
+Woodbury identity.
 
-For the Frost conventional design ($J_0 = 0$, $J_1 = 2$):
+For the Frost conventional design ($J_0 = 0$, $J_1 = 2$)
+the GLS estimator uses only the final visit. Let
+$\bar C_{g2}$ be the mean change score at the second
+post-randomization visit in arm $g$. Then
 \begin{equation}
   \hat\gamma_{\text{GLS}} = \frac{1}{2t}
-    [(C_{22} + C_{21}) - (C_{12} + C_{11})]
+    (\bar C_{12} - \bar C_{02})
 \end{equation}
-with $\Var(\hat\gamma_{\text{GLS}}) =
-(\sigma^2 + 2\sigma_b^2 t^2)/t^2$.
+with per-pair variance $\Var(\hat\gamma_{\text{GLS}}) =
+(\sigma^2 + 2\sigma_b^2 t^2)/t^2$. The first visit gets
+zero weight under this $\Sigma$, whatever the value of
+$\sigma_b^2$.
 
 ## Averaged change score ($t$-test)
 
 The averaged change-score estimator ignores the
-within-subject correlation structure and treats
+within-subject correlation structure. It treats the
 $d_{ik}$ as independent observations:
 \begin{equation}
   \Var(\hat\gamma_{\text{avg}})
@@ -246,13 +290,18 @@ $d_{ik}$ as independent observations:
 \end{equation}
 
 The variance $\Var(d_{ik})$ depends on the correlation
-structure, but its estimation does not require the
-correlation structure to be specified. To obtain an
-estimator of $\gamma$, we divide the contrast by the
-design constant $c$ derived in Section 3.1. All
-variances, relative efficiencies, and sample sizes
-reported in this paper are on that common $\gamma$
-scale.
+structure. Its estimation, however, does not require
+that structure to be specified. To obtain an estimator
+of $\gamma$, we divide the contrast by the design
+constant $c$ derived in Section \@ref(sec-analytic).
+The contrast keeps the random slope. For participant
+$i$ it contains the term
+$b_i(\bar s_{\text{post}} - \bar s_{\text{pre}})$,
+which is $3 b_i t$ at the
+$(2,2,0)$ design. Its variance therefore grows without
+bound in $\sigma_b^2$. All variances,
+relative efficiencies, and sample sizes reported in this
+paper are on that common $\gamma$ scale.
 
 ```{r avg_variance, echo=TRUE}
 a <- 1.0
@@ -277,8 +326,8 @@ cat(sprintf('J_0=2, J_1=2: GLS=%.4f, Avg=%.4f, RE=%.4f\n',
 ## ANCOVA with run-in mean as covariate
 
 The ANCOVA approach, in contrast, uses the averaged
-run-in rate as a baseline covariate without specifying
-$\sigma_b^2$:
+run-in rate as a baseline covariate. It does not
+require $\sigma_b^2$ to be specified:
 \begin{equation}
   \bar{Y}_{i,\text{post}} = \alpha + \gamma g_i
     + \phi \bar{Y}_{i,\text{pre}} + \varepsilon_i
@@ -293,17 +342,24 @@ The variance of $\hat\gamma$ under this model is
 
 where $\rho_{\text{pre,post}}$ is the marginal
 correlation between the run-in and post-randomization
-means. When $J_0 = 0$, there is no covariate, and
-ANCOVA reduces to the averaged estimator. When
-$\rho_{\text{pre,post}}$ is large, that is, when
-$\sigma_b^2$ dominates $\sigma^2$, the $(1-\rho^2)$
-factor produces a substantial reduction in variance.
+means. This formula uses the population value of $\phi$.
+It ignores the small extra variance from estimating
+$\phi$, and so do all ANCOVA results below. When
+$J_0 = 0$, there is no covariate, and ANCOVA reduces to
+the averaged estimator. Now suppose $\sigma_b^2$
+dominates $\sigma^2$. The run-in mean and the post mean
+load on $b_i$ with opposite signs. The correlation is
+then large in magnitude and negative. At $(2,2,0)$, for
+example, the covariance is
+$\sigma^2 - 2.25\sigma_b^2 t^2$. The $(1-\rho^2)$
+factor then produces a substantial reduction in
+variance.
 
-The key advantage of ANCOVA over GLS is that $\phi$ is
-estimated from the data rather than derived from
-assumed variance components [@senn2006; @borm2007]. Its
-key advantage over the averaged estimator, on the other
-hand, is that it exploits the predictive value of the
+The main advantage of ANCOVA over GLS is that $\phi$ is
+estimated from the data. It is not derived from assumed
+variance components [@senn2006; @borm2007]. Its main
+advantage over the averaged estimator, on the other
+hand, is that it uses the predictive value of the
 run-in observations [@vanbreukelen2006; @vickers2001].
 
 ```{r ancova_demo, echo=TRUE}
@@ -320,79 +376,95 @@ cat(sprintf('  RE(GLS/ANC): %.3f\n', v_gls / v_anc))
 cat(sprintf('  RE(ANC/Avg): %.3f\n', v_anc / v_avg))
 ```
 
-## SUR (seemingly unrelated regression)
+## Slope-change summary statistic {#sec-slope}
 
-The SUR approach treats the run-in and treatment
-periods as separate regression equations, linked by
-correlated errors:
-\begin{align}
-  Y_1 &= X_2 \begin{pmatrix}
-    \beta_{11} \\ \beta_{12}
-  \end{pmatrix} + e_1
-  & &\text{(both groups)} \\
-  Y_2 &= X_1 \alpha_2 + e_2
-  & &\text{(baseline)}
-\end{align}
-
-The deviation-from-mean parameterization gives
-$\beta_1 = (\delta_1 + \delta_2)/2$ and
-$\beta_2 = (\delta_2 - \delta_1)/2$, where
-$\delta_j$ are the group-specific rates.
-
-We do not develop the SUR variance derivation or its
-comparison to the GLS and averaged estimators in this
-paper. The subsection is retained as a specification
-only, and we flag it as future work in the Discussion.
-
-## BLUP as theoretical benchmark
-
-The three estimators above are linear functions of the
-observed change scores, and we can compare them to a
-common benchmark: the best linear unbiased predictor
-(BLUP) of the individual random slopes. Under the
-random-slopes model with marginal covariance
-$V_i = R_i + Z_i G Z_i'$, the BLUP of the
-subject-specific random slope $b_i$ given the data is
+The averaged contrast compares levels. It therefore
+carries each participant's random slope. A simple
+alternative compares slopes instead, in the spirit of
+the slope-based summaries of @frison1997. For each
+participant we fit two least squares lines to the raw
+outcomes. The first uses the run-in visits and the
+randomization visit. The second uses the randomization
+visit and the post-randomization visits. On the change
+scale the randomization visit is the point $(0, 0)$.
+The summary is the second slope minus the first:
 \begin{equation}
-  \hat b_i
-  = G Z_i' V_i^{-1}
-    \bigl(y_i - X_i \hat{\boldsymbol{\beta}}\bigr)
-  \label{eq:blup}
+  s_i = \sum_{j \in \text{post}} w^{+}_j Y_{ij}
+      - \sum_{j \in \text{run-in}} w^{-}_j Y_{ij},
 \end{equation}
-where $\hat{\boldsymbol{\beta}}$ is the GLS estimator of the
-fixed effects [@henderson1975; @robinson1991].
+where $w^{\pm}$ are the usual least squares slope
+weights over each phase, the point $(0, 0)$ included.
+Each line has its own intercept. The random slope
+$b_i$ therefore cancels exactly from $s_i$ whenever
+$J_0 \ge 1$, and so does the shared baseline error. We
+compare the arm means of $s_i$ with a two-sample
+$t$-test. Under model \eqref{eq:mean-model} the
+expected difference is $c_s \gamma$. Here $c_s$ is the
+least squares slope of the accrued-effect column over
+the post-randomization phase. It equals 1 when
+$J_2 = 0$. A common close flattens that column, so
+$c_s < 1$ there ($c_s = 0.5$ at $(2,2,2)$). With
+$J_0 = 0$ the summary is the post-randomization slope
+alone, and $b_i$ does not cancel.
 
-The group-specific slope estimators derived from the fixed
-effects share the same variance as
-$(\hat{\boldsymbol{\beta}})_\gamma$, and the GLS estimator
-$\hat\gamma_{\text{GLS}}$ minimizes the variance among all
-linear unbiased estimators of $\gamma$ when $V_i$ is
-correctly specified. We regard the averaged and ANCOVA
-estimators as specific linear approximations to this
-benchmark:
+```{r slope_demo, echo=TRUE}
+ratio_demo <- c(0.5, 1, 2, 5)
+v_slp <- sapply(ratio_demo, function(ratio)
+  var_gamma_slope_change(2, 2, 0, a, ratio^2 * a, tt))
+v_anc_r <- sapply(ratio_demo, function(ratio)
+  var_gamma_ancova(2, 2, 0, a, ratio^2 * a, tt) / c220^2)
+v_gls_r <- sapply(ratio_demo, function(ratio)
+  var_gamma_matrix(2, 2, 0, a, ratio^2 * a, tt))
+demo_tab <- rbind(gls = v_gls_r, ancova = v_anc_r,
+                  slope_change = v_slp)
+colnames(demo_tab) <- paste0('ratio_', ratio_demo)
+round(demo_tab, 3)
+```
 
-- **Averaged change-score** replaces $V_i^{-1}$ with an
-  unweighted sum; this is optimal only when $V_i \propto I$,
-  which fails for any non-zero random-slope variance.
-- **ANCOVA** collapses the run-in visits into a single
-  scalar covariate (the run-in mean) rather than weighting
-  them by $V_i^{-1}$; the resulting efficiency loss vanishes
-  as $J_0 \to \infty$ since the run-in mean becomes a
-  sufficient statistic for the subject-specific intercept
-  plus average slope.
+For $J_0 \ge 1$ the variance of $s_i$ does not depend
+on $\sigma_b^2$ at all. The routine
+`var_gamma_slope_change()` computes it. The slope-change
+estimator is linear and unbiased for $\gamma$, so GLS
+dominates it as well. It is not ordered relative to
+ANCOVA, however. At $(2,2,0)$ its per-pair variance is
+`r sprintf('%.3f', v_slp[1])` at every
+$\sigma_b/\sigma$. ANCOVA gives
+`r sprintf('%.3f', v_anc_r[1])` at
+$\sigma_b/\sigma = 0.5$ and
+`r sprintf('%.3f', v_anc_r[2])` at 1. It gives
+`r sprintf('%.3f', v_anc_r[3])` at 2. The slope-change
+estimator is also not uniformly better than the
+averaged estimator. Section \@ref(sec-analytic)
+tabulates all four.
 
-Section 4 examines whether model misspecification erodes
-the nominal optimality of GLS relative to these
-approximations, which depend on fewer variance
-components. In the $G$ and $R$ misspecifications studied
-there, the GLS variance increases but remains below
-that of the averaged estimator. Whether feasible GLS
-with estimated components loses its advantage in small
-samples is a question we do not take up here.
+## A note on GLS optimality
+
+When $\Sigma$ is correctly specified, the GLS estimator
+$\hat\gamma_{\text{GLS}}$ has the smallest variance
+among all linear unbiased estimators of $\gamma$. That
+is, it is the best linear unbiased estimator (BLUE). The
+three simpler estimators are fixed linear contrasts of
+the change scores (ANCOVA with its population $\phi$).
+None of them weights the visits by $\Sigma^{-1}$. A
+fixed estimator of this kind equals the BLUE only
+under the column-space condition of @kruskal1968. Here
+$R = \sigma^2(I + J)$ is never proportional to $I$. We
+do not characterize the designs in which the condition
+holds. The relative efficiencies below show directly
+how far each estimator falls short.
+
+Section \@ref(sec-robust) examines whether a
+misspecified covariance erodes the optimality of GLS.
+There we compare misspecified GLS with correctly
+specified GLS, with ANCOVA, with the slope-change
+estimator and with the averaged estimator. We do not
+treat feasible GLS with estimated components
+analytically. Section \@ref(sec-feasible) takes it up by
+simulation.
 
 # Relative efficiency under correct specification
 
-## Analytical comparison
+## Analytical comparison {#sec-analytic}
 
 The relative efficiency of the averaged estimator
 to GLS is:
@@ -402,24 +474,24 @@ to GLS is:
          {\Var(\hat\gamma_{\text{avg}}/c)}
     \le 1
 \end{equation}
-with equality when the averaged estimator happens to
-coincide with GLS, which occurs only in special cases.
+Equality holds when the averaged estimator happens to
+coincide with GLS. This occurs only in special cases.
 
 We can state and prove the ordering asserted above
 directly. One preliminary is needed. As defined, the
 averaged and ANCOVA contrasts average the accumulated
-treatment effect over the post-randomization visits, so
-their expectation is $c\gamma$ rather than $\gamma$,
-where
+treatment effect over the post-randomization visits.
+Their expectation is therefore $c\gamma$ rather than
+$\gamma$, where
 \begin{equation}
   c = t\,\frac{J_1(J_1 + 1)/2 + J_1 J_2}{J_1 + J_2}
 \end{equation}
 is the mean of the accumulated-effect design column over
-the post-randomization visits ($c = 1.5t$ for the
-$(2,2,0)$ design; $c = t$ when $J_1 = 1$, $J_2 = 0$).
-Dividing either contrast by $c$ therefore yields an
-unbiased estimator of $\gamma$, with variance scaled by
-$1/c^2$.
+the post-randomization visits. For example, $c = 1.5t$
+for the $(2,2,0)$ design, and $c = t$ when $J_1 = 1$,
+$J_2 = 0$. Dividing either contrast by $c$ therefore
+yields an unbiased estimator of $\gamma$. Its variance
+is scaled by $1/c^2$.
 
 **Proposition.** Under the random-slopes model with
 correctly specified $\Sigma$,
@@ -428,42 +500,52 @@ $\Var(\hat\gamma_{\text{GLS}}) \le
 \Var(\hat\gamma_{\text{avg}}/c)$.
 
 *Proof.* Each rescaled contrast is a linear unbiased
-estimator of $\gamma$, and $\hat\gamma_{\text{GLS}}$ is
-the best linear unbiased estimator of $\gamma$ when
-$\Sigma$ is known (Gauss-Markov). This gives the first
-inequality. For the second, both contrasts have the form
-(post-randomization mean) $- \phi \times$ (run-in mean).
-The population ANCOVA coefficient minimizes the residual
-variance over $\phi$, while the averaged estimator fixes
-$\phi = 1$, so the ANCOVA contrast variance is no
-larger; dividing both by $c^2$ preserves the inequality.
-(The feasible ANCOVA estimator estimates $\phi$ from the
-data and carries the usual finite-sample inflation.)
-$\square$
+estimator of $\gamma$. When $\Sigma$ is known,
+$\hat\gamma_{\text{GLS}}$ is the best linear unbiased
+estimator of $\gamma$ (Gauss-Markov). This gives the
+first inequality. For the second, both contrasts have
+the form (post-randomization mean) $- \phi \times$
+(run-in mean). The population ANCOVA coefficient
+minimizes the residual variance over $\phi$. The
+averaged estimator instead fixes $\phi = 1$. The ANCOVA
+contrast variance is therefore no larger. Dividing both
+by $c^2$ preserves the inequality. (The feasible ANCOVA
+estimator estimates $\phi$ from the data and carries the
+usual finite-sample inflation.) $\square$
+
+The first inequality also covers the slope-change
+estimator $\hat\gamma_{\text{slp}}/c_s$ of Section
+\@ref(sec-slope), by the same Gauss-Markov argument. The
+second does not extend to it. Its contrast is not of
+the form above, and it is not ordered relative to the
+other two.
 
 We emphasize that the ordering itself is not new.
 @frison1992 established the same qualitative ranking for
 repeated-measures designs with several baseline
-measurements, and @frison1997 extended it to repeated
-post-treatment measurements. The argument above is the
-specialization of that result to the run-in
-random-slope model, where the run-in mean plays the
-role of their baseline mean. The contribution of the
-following sections is the closed-form magnitude of the
-two gaps as functions of $(J_0, J_1, J_2)$ and
-$\sigma_b/\sigma$, which the Frison-Pocock
-parameterization does not deliver for a slope estimand
-or for designs with a common close phase.
+measurements. @frison1997 extended it to repeated
+post-treatment measurements. The argument above
+specializes that result to the run-in random-slope
+model. In that model the run-in mean plays the role of
+their baseline mean. The following sections contribute
+the exact magnitude of the two gaps as functions
+of $(J_0, J_1, J_2)$ and $\sigma_b/\sigma$. The
+Frison-Pocock parameterization does not give these for
+a slope estimand. Nor does it give them for designs with
+a common close phase.
 
 Numerically, the ordering holds with zero violations
-over the 115-cell grid of the tables below. All tables,
+over the 115-cell grid of the tables below (checked in
+the code). All tables,
 figures, and simulation results in this paper are on the
-equal-estimand $\gamma$ scale: we divide the averaged
-and ANCOVA contrast variances by $c^2$ before any
-comparison. For reference, the raw phase-mean contrasts
-carry variances larger by the factor $c^2$ ($c^2 = 2.25$
-at the $(2,2,0)$ design), so raw-contrast comparisons
-would overstate the penalty of the simpler estimators.
+equal-estimand $\gamma$ scale. That is, we divide the
+averaged and ANCOVA contrast variances by $c^2$, and
+the slope-change variance by $c_s^2$, before any
+comparison. For reference, the raw phase-mean
+contrasts carry variances larger by the factor $c^2$
+($c^2 = 2.25$ at the $(2,2,0)$ design). Raw-contrast
+comparisons would therefore overstate the penalty of
+the simpler estimators.
 
 ```{r re-table}
 configs <- expand.grid(
@@ -492,6 +574,12 @@ for (ratio in ratio_levels) {
         cfac(r, k, f, tt)^2,
     configs$r, configs$k, configs$f
   )
+  configs[[paste0('slp_', ratio)]] <- mapply(
+    function(r, k, f)
+      var_gamma_matrix(r, k, f, a, b, tt) /
+        var_gamma_slope_change(r, k, f, a, b, tt),
+    configs$r, configs$k, configs$f
+  )
 }
 
 configs$label <- sprintf('(%d,%d,%d)',
@@ -499,6 +587,14 @@ configs$label <- sprintf('(%d,%d,%d)',
 
 avg_cols <- paste0('avg_', ratio_levels)
 anc_cols <- paste0('anc_', ratio_levels)
+slp_cols <- paste0('slp_', ratio_levels)
+tol_ord <- 1 + 1e-10
+stopifnot(
+  all(as.matrix(configs[, anc_cols]) <= tol_ord),
+  all(as.matrix(configs[, avg_cols]) <=
+        as.matrix(configs[, anc_cols]) * tol_ord),
+  all(as.matrix(configs[, slp_cols]) <= tol_ord)
+)
 
 display_avg <- configs[, c('label', avg_cols)]
 names(display_avg) <- c('$(J_0,J_1,J_2)$',
@@ -538,6 +634,25 @@ knitr::kable(
 )
 ```
 
+```{r re-table-slp}
+display_slp <- configs[, c('label', slp_cols)]
+names(display_slp) <- c('$(J_0,J_1,J_2)$',
+  paste0('$', ratio_levels, '$'))
+
+knitr::kable(
+  display_slp,
+  caption = paste0(
+    'RE of the slope-change estimator vs GLS on the ',
+    '$\\gamma$ scale ($\\Var_{\\text{GLS}} / ',
+    '\\Var(\\hat\\gamma_{\\text{slp}}/c_s)$) by ',
+    '$\\sigma_b/\\sigma$.'),
+  booktabs = TRUE,
+  escape = FALSE,
+  digits = 3,
+  row.names = FALSE
+)
+```
+
 ## When does the gap exceed 5%?
 
 ```{r gap-5pct}
@@ -558,151 +673,250 @@ n_r0 <- sum(hi_anc$r == 0 & hi_anc$f == 0 &
 stopifnot(n_hi_anc == n_k1 + n_r0)
 n_hi_avg <- sum(gap$re_avg >= 0.95)
 re_220 <- gap$re_anc[gap$r == 2 & gap$k == 2 & gap$f == 0]
+gap$re_slp <- unlist(lapply(ratio_levels, function(rr)
+  configs[[paste0('slp_', rr)]]))
+runin_nc <- gap$r > 0 & gap$f == 0
+slp_beats_anc <- sum(gap$re_slp[runin_nc] > gap$re_anc[runin_nc])
+n_runin_nc <- sum(runin_nc)
+hi_cells <- runin_nc & gap$r >= 2 & gap$ratio >= 2
+stopifnot(all(gap$re_slp[hi_cells] > gap$re_anc[hi_cells]))
+slp_220 <- gap$re_slp[gap$r == 2 & gap$k == 2 & gap$f == 0]
+pct <- function(x) sprintf('%.0f', 100 * x)
 ```
 
-The answer, computed over the full grid of the preceding
-tables (all on the $\gamma$ scale), is that this holds
-in most cells. Of the `r n_cells` design-by-ratio cells,
-`r n_hi_anc` have ANCOVA relative efficiency of at least
-0.95 (an efficiency loss below 5%), and these form
-exactly two families. The first (`r n_k1` cells)
-comprises single-post-visit run-in designs with no
-common close ($J_1 = 1$, $J_2 = 0$): the $(1,1,0)$
-design at every tabulated ratio, plus $(2,1,0)$ at
-$\sigma_b/\sigma = 0.5$. With a single post-randomization
-visit, there is no within-period slope information for
-GLS to exploit. The second (`r n_r0` cells) comprises
-designs without run-in or common close ($J_0 = 0$,
-$J_2 = 0$, $J_1 \in \{2, 3\}$) at
-$\sigma_b/\sigma \ge 2$, where ANCOVA reduces to the
-averaged estimator and the rescaled phase mean is nearly
-efficient. In run-in designs with $J_1 \ge 2$, the
-regime that motivates this paper, the loss is
-substantial. At the representative $(2,2,0)$ design, the
-relative efficiency ranges from
+We computed the answer over the full grid of the
+preceding tables, all on the $\gamma$ scale. For
+ANCOVA the gap exceeds 5% in
+`r n_cells - n_hi_anc` of the `r n_cells`
+design-by-ratio cells. That is, `r n_hi_anc` have ANCOVA relative
+efficiency of at least 0.95 (an efficiency loss below
+5%). These cells form exactly two families. The first
+(`r n_k1` cells) comprises single-post-visit run-in
+designs with no common close ($J_1 = 1$, $J_2 = 0$).
+These are the $(1,1,0)$ design at every tabulated ratio,
+plus $(2,1,0)$ at $\sigma_b/\sigma = 0.5$. With a single
+post-randomization visit, GLS has no within-period slope
+information to use. The second family (`r n_r0` cells)
+comprises designs without run-in or common close
+($J_0 = 0$, $J_2 = 0$, $J_1 \in \{2, 3\}$) at
+$\sigma_b/\sigma \ge 2$. In these designs ANCOVA reduces
+to the averaged estimator. The rescaled phase mean is
+then nearly efficient. The loss is substantial in
+run-in designs with $J_1 \ge 2$. This is the regime that
+motivates this paper. At the representative $(2,2,0)$
+design, the relative efficiency ranges from
 `r sprintf('%.2f', max(re_220))` at
 $\sigma_b/\sigma = 0.5$ down to
 `r sprintf('%.2f', min(re_220))` at
-$\sigma_b/\sigma = 20$, an efficiency loss of 19% to
-36%. The averaged estimator reaches 0.95 only in the
+$\sigma_b/\sigma = 20$, an efficiency loss of
+`r pct(1 - max(re_220))`% to `r pct(1 - min(re_220))`%.
+The averaged estimator reaches 0.95 only in the
 second family (`r n_hi_avg` of `r n_cells` cells).
 
-# Robustness to misspecification
+The slope-change estimator behaves differently. Its
+relative efficiency rises with $\sigma_b/\sigma$,
+because its variance does not depend on $\sigma_b^2$
+once $J_0 \ge 1$. At $(2,2,0)$ it goes from
+`r sprintf('%.2f', min(slp_220))` at
+$\sigma_b/\sigma = 0.5$ to
+`r sprintf('%.2f', max(slp_220))` at 20. Among run-in
+designs without a common close, it beats ANCOVA in
+`r slp_beats_anc` of `r n_runin_nc` cells. It wins in
+every such cell with $J_0 \ge 2$ and
+$\sigma_b/\sigma \ge 2$. ANCOVA wins with a single
+run-in visit and in most cells with
+$\sigma_b/\sigma \le 1$. With a
+common close it is poor, because the flat close phase
+dilutes the post-randomization slope. Its large-ratio
+advantage over the averaged estimator shows that most of
+the averaged estimator's loss comes from the random
+slope it retains. It does not come from ignoring the
+correlation structure as such.
+
+## Dependence on the number of visits {#sec-limits}
+
+```{r re-limits}
+j0_grid <- c(1, 2, 4, 8, 16, 32, 64)
+re_j0 <- t(sapply(j0_grid, function(r0) {
+  g <- var_gamma_matrix(r0, 2, 0, 1, 1, tt)
+  cc <- cfac(r0, 2, 0, tt)^2
+  c(anc = g / (var_gamma_ancova(r0, 2, 0, 1, 1, tt) / cc),
+    avg = g / (var_gamma_avg(r0, 2, 0, 1, 1, tt) / cc),
+    slp = g / var_gamma_slope_change(r0, 2, 0, 1, 1, tt))
+}))
+j1_grid <- c(2, 4, 8, 16, 32)
+re_j1 <- t(sapply(j1_grid, function(k1) {
+  g <- var_gamma_matrix(2, k1, 0, 1, 1, tt)
+  cc <- cfac(2, k1, 0, tt)^2
+  c(anc = g / (var_gamma_ancova(2, k1, 0, 1, 1, tt) / cc),
+    avg = g / (var_gamma_avg(2, k1, 0, 1, 1, tt) / cc))
+}))
+stopifnot(all(diff(re_j0[, 'anc']) < 0),
+          all(diff(re_j1[, 'anc']) < 0))
+f2 <- function(x) sprintf('%.2f', x)
+```
+
+One might expect the simpler estimators to catch up as
+the phases get longer. They do not. At $(J_0, 2, 0)$
+with $\sigma_b/\sigma = 1$, the ANCOVA relative
+efficiency falls from `r f2(re_j0[1, 'anc'])` at
+$J_0 = 1$ to `r f2(re_j0[2, 'anc'])`,
+`r f2(re_j0[3, 'anc'])`, `r f2(re_j0[4, 'anc'])`,
+`r f2(re_j0[5, 'anc'])`, `r f2(re_j0[6, 'anc'])` and
+`r f2(re_j0[7, 'anc'])` at $J_0 = 2, 4, \dots, 64$. It
+appears to level off near 0.3. The averaged relative
+efficiency falls toward zero
+(`r sprintf('%.4f', re_j0[7, 'avg'])` at $J_0 = 64$).
+More treatment visits also lower both. At $J_0 = 2$,
+the ANCOVA value falls from `r f2(re_j1[1, 'anc'])` to
+`r f2(re_j1[5, 'anc'])` as $J_1$ goes from 2 to 32.
+The reason is structural. The model has no random
+intercept, and GLS recovers each participant's slope
+from the run-in visits. A run-in mean is not sufficient
+for that slope. The slope-change estimator is not
+monotone in $J_0$ (`r f2(min(re_j0[, 'slp']))` to
+`r f2(max(re_j0[, 'slp']))` over the same grid).
+
+# Robustness to misspecification {#sec-robust}
 
 ## Misspecified $G$
 
-When $\sigma_b^2$ is misestimated, whether too large
-or too small, the GLS analysis that assumes it is no
-longer optimal. Its sampling variance is then the
+Suppose $\sigma_b^2$ is misestimated, either too large
+or too small. The GLS analysis that assumes it is then
+no longer optimal. Its sampling variance takes the
 sandwich form
 $(X'\Sigma_a^{-1}X)^{-1}
  X'\Sigma_a^{-1}\Sigma\Sigma_a^{-1}X
  (X'\Sigma_a^{-1}X)^{-1}$,
 with $\Sigma_a$ the assumed and $\Sigma$ the true
 covariance. This is the model-robust variance of
-@liang1986 evaluated at a known working covariance
-rather than an estimated one. The averaged change-score
-estimator's definition does not depend on the assumed
-value, so its variance stays constant across the sweep.
-The scale of the comparison is worth noting: over
-assumed $\sigma_b^2 \in [0.01, 5]$ with true
-$\sigma_b^2 = 1$, the misspecified GLS sandwich variance
-never exceeds 5.30, which remains below the
-averaged-estimator variance of 8.89 on the $\gamma$
-scale. That is, the studied misspecification erodes but
-does not overturn the GLS advantage.
+@liang1986, evaluated at a known working covariance
+rather than an estimated one. None of the three simpler
+estimators uses the assumed value. Their variances
+therefore stay constant across the sweep. We let the
+assumed value range over $\sigma_b^2 \in [0.01, 5]$
+with true $\sigma_b^2 = 1$, at the $(2,2,0)$ design.
 
-```{r misspec_G, fig.cap="Effect of misspecifying $\\sigma_b^2$ on GLS variance. True $\\sigma_b^2 = 1$. The GLS estimator uses an assumed value on the x-axis. The averaged estimator's definition does not use $\\sigma_b^2$, so its $\\gamma$-scale variance (horizontal line) does not depend on the assumed value. The misspecified GLS variance remains below the averaged variance throughout."}
+```{r misspec_G, fig.cap="Effect of misspecifying $\\sigma_b^2$ on the GLS variance at $(2,2,0)$. True $\\sigma_b^2 = \\sigma^2 = 1$. The GLS estimator uses the assumed value on the x-axis (log scale). The three simpler estimators do not use $\\sigma_b^2$, so their $\\gamma$-scale variances are horizontal lines. Misspecified GLS exceeds ANCOVA and the slope-change estimator when the assumed value is small."}
 b_true <- 1.0
 a <- 1.0
 r <- 2
 k <- 2
 f <- 0
 
-b_assumed <- seq(0.01, 5, by = 0.05)
+b_assumed <- seq(0.01, 5, by = 0.01)
+
+sandwich_gamma <- function(r, k, f, Sigma_a, Sigma_true,
+                           t_interval) {
+  des <- build_design(r, k, f, t_interval)
+  Sai <- solve(Sigma_a)
+  Xt <- des$X_trt
+  Xp <- des$X_plc
+  bread <- solve(t(Xt) %*% Sai %*% Xt + t(Xp) %*% Sai %*% Xp)
+  meat <- t(Xt) %*% Sai %*% Sigma_true %*% Sai %*% Xt +
+    t(Xp) %*% Sai %*% Sigma_true %*% Sai %*% Xp
+  (bread %*% meat %*% bread)[des$ncol_X, des$ncol_X]
+}
 
 var_misspec_gls <- function(r, k, f, sigma2,
                             sigma_b2_true,
                             sigma_b2_assumed,
                             t_interval) {
-  p <- r + k + f
-  R <- build_R_matrix(p, sigma2)
-  des <- build_design(r, k, f, t_interval)
-  Z <- des$Z
-  nc <- des$ncol_X
-
-  Sigma_true <- R + Z %*% matrix(sigma_b2_true) %*% t(Z)
-
-  Ri <- solve(R)
-  G_a <- matrix(sigma_b2_assumed)
-  H_a <- solve(solve(G_a) + t(Z) %*% Ri %*% Z)
-  Xt <- des$X_trt
-  Xp <- des$X_plc
-  XRX <- t(Xt) %*% Ri %*% Xt + t(Xp) %*% Ri %*% Xp
-  XtRZ <- t(Xt) %*% Ri %*% Z
-  XpRZ <- t(Xp) %*% Ri %*% Z
-  W_a <- XtRZ %*% H_a %*% t(XtRZ) +
-         XpRZ %*% H_a %*% t(XpRZ)
-  XSiX_a <- XRX - W_a
-  XSiX_a_inv <- solve(XSiX_a)
-
-  Sigma_a_inv <- Ri - Ri %*% Z %*% H_a %*% t(Z) %*% Ri
-
-  bread <- XSiX_a_inv
-  meat_trt <- t(Xt) %*% Sigma_a_inv %*%
-    Sigma_true %*% Sigma_a_inv %*% Xt
-  meat_plc <- t(Xp) %*% Sigma_a_inv %*%
-    Sigma_true %*% Sigma_a_inv %*% Xp
-  meat <- meat_trt + meat_plc
-
-  sandwich <- bread %*% meat %*% bread
-  sandwich[nc, nc]
+  sandwich_gamma(
+    r, k, f,
+    sigma_change_scores(r, k, f, sigma2, sigma_b2_assumed,
+                        t_interval),
+    sigma_change_scores(r, k, f, sigma2, sigma_b2_true,
+                        t_interval),
+    t_interval)
 }
 
 v_misspec <- sapply(b_assumed, function(ba) {
   var_misspec_gls(r, k, f, a, b_true, ba, tt)
 })
 
-v_avg <- var_gamma_avg(r, k, f, a, b_true, tt) /
-  cfac(r, k, f, tt)^2
+S_true_G <- sigma_change_scores(r, k, f, a, b_true, tt)
+v_avg <- var_gamma_summary(r, k, f, S_true_G, tt, 'avg')
+v_anc_G <- var_gamma_summary(r, k, f, S_true_G, tt, 'ancova')
+v_slp_G <- var_gamma_summary(r, k, f, S_true_G, tt, 'slope')
 v_correct <- var_gamma_matrix(r, k, f, a, b_true, tt)
+stopifnot(isTRUE(all.equal(
+  var_misspec_gls(r, k, f, a, b_true, b_true, tt), v_correct)))
 
-plot(b_assumed, v_misspec, type = 'l', lwd = 2,
-     xlab = expression(paste('Assumed ',
-                             sigma[b]^2)),
+g_mis <- function(ba) var_misspec_gls(r, k, f, a, b_true, ba, tt)
+cross_anc_G <- uniroot(function(x) g_mis(x) - v_anc_G,
+                       c(0.01, b_true))$root
+cross_slp_G <- uniroot(function(x) g_mis(x) - v_slp_G,
+                       c(0.01, b_true))$root
+stopifnot(all(v_misspec[b_assumed > cross_anc_G] < v_anc_G))
+
+plot(b_assumed, v_misspec, type = 'l', lwd = 2, log = 'x',
+     xlab = expression(paste('Assumed ', sigma[b]^2)),
      ylab = expression(Var(hat(gamma))),
      main = 'Misspecified random slope variance',
      ylim = c(min(v_correct, v_avg) * 0.9,
               max(v_misspec, v_avg) * 1.1))
 abline(h = v_avg, col = 'red', lwd = 2, lty = 2)
+abline(h = v_anc_G, col = 'blue', lwd = 2, lty = 4)
+abline(h = v_slp_G, col = 'darkgreen', lwd = 2, lty = 3)
 abline(v = b_true, col = 'gray', lty = 3)
 points(b_true, v_correct, pch = 16, cex = 1.5)
 legend('topright',
        legend = c('Misspecified GLS (sandwich)',
-                  'Averaged change-score',
-                  'Correct GLS'),
-       col = c('black', 'red', 'black'),
-       lty = c(1, 2, NA),
-       pch = c(NA, NA, 16),
-       lwd = c(2, 2, NA),
+                  'Averaged change-score', 'ANCOVA',
+                  'Slope change', 'Correct GLS'),
+       col = c('black', 'red', 'blue', 'darkgreen', 'black'),
+       lty = c(1, 2, 4, 3, NA),
+       pch = c(NA, NA, NA, NA, 16),
+       lwd = c(2, 2, 2, 2, NA),
        bty = 'n')
 ```
 
+The misspecified GLS sandwich variance peaks at
+`r sprintf('%.2f', max(v_misspec))` when the assumed
+value is 0.01. This is below the averaged-estimator
+variance of `r sprintf('%.2f', v_avg)`. It is not below
+the ANCOVA variance of `r sprintf('%.3f', v_anc_G)`,
+however. GLS loses to ANCOVA whenever the assumed
+$\sigma_b^2$ is below `r sprintf('%.3f', cross_anc_G)`,
+that is, about a quarter of the true value. It loses to
+the slope-change estimator (variance
+`r sprintf('%.3f', v_slp_G)`) below
+`r sprintf('%.3f', cross_slp_G)`. Overstating
+$\sigma_b^2$ costs much less. At an assumed value of 5,
+five times the truth, the variance is
+`r sprintf('%.3f', g_mis(5))` against
+`r sprintf('%.3f', v_correct)` for correct GLS. In sum,
+GLS keeps its advantage over the simpler estimators
+unless $\sigma_b^2$ is badly understated.
+
 ## Misspecified $R$
 
-When the residual correlation structure is wrong, for
-example when compound symmetry is assumed but AR(1) is
-true, both the GLS variance formula and the Woodbury
-correction are biased. The averaged estimator's
-definition does not depend on the assumed model, though
-its $\gamma$-scale variance does change with the true
-$R$ (8.4 to 9.1 across $\rho \in [0, 0.9]$ in the
-figure). The GLS sandwich variance ranges from 0.74 to
-2.16 over the same sweep. That is, the studied $R$
-misspecification leaves GLS four to eleven times more
-efficient than the averaged estimator throughout.
+Suppose next that the residual correlation structure is
+wrong. We need to be precise about both structures. The
+working model is the change-score covariance
+$\sigma^2(I + J)$ of Section \@ref(sec-model). It comes
+from independent raw errors, so the correlation between
+change scores is fixed at 0.5. It is not a compound
+symmetry model with a free correlation. The true
+structure is AR(1) on the raw errors, with parameter
+$\rho$ per visit interval, transformed to change scores.
+Paper 2 of this compendium shows that the result of
+such a comparison depends on how the working model is
+matched to the truth. We use both of its conventions.
+Under Convention A the working model keeps the same
+$\sigma^2$. Under Convention B its raw errors are
+compound symmetric, with the same marginal variance
+and lag-one correlation as the AR(1) truth. The shared
+part cancels in the change scores, so the working model
+uses $(1 - \rho)\sigma^2$. The random-slope variance is
+correct in both.
+The simpler estimators do not use the working model,
+but their variances change with the true $R$. For
+ANCOVA we use the population $\phi$ under the true
+AR(1) covariance.
 
-```{r misspec_R, fig.cap="Effect of analyzing under compound symmetry when the true correlation is AR(1). Sandwich variance of GLS (solid) vs averaged change-score on the $\\gamma$ scale (dashed) as a function of $\\rho$. The averaged estimator's definition does not use the assumed correlation, but its variance varies with the true $R$; GLS remains at least fourfold more efficient at every $\\rho$."}
+```{r misspec_R, fig.cap="Effect of analyzing under the independent-raw-error working model when the raw errors are AR(1), at $(2,2,0)$ with $\\sigma_b^2 = \\sigma^2 = 1$. Sandwich variance of GLS under working Conventions A and B, the variance of correctly specified GLS, and the $\\gamma$-scale variances of ANCOVA and the slope-change estimator. The averaged estimator (8.4 to 9.1, not shown) lies far above."}
 rho_grid <- seq(0, 0.9, by = 0.05)
 r <- 2
 k <- 2
@@ -710,107 +924,217 @@ f <- 0
 a <- 1.0
 b <- 1.0
 
-var_misspec_r <- function(rho) {
-  p <- r + k + f
-  des <- build_design(r, k, f, tt)
-  Z <- des$Z
-  nc <- des$ncol_X
-
-  d_runin <- if (r > 0) seq(-r, -1) else numeric(0)
-  d_trt <- if (k > 0) seq(1, k) else numeric(0)
-  d_all <- c(d_runin, d_trt)
-
-  R_true <- build_R_matrix_ar1(p, a, rho, d_all)
-  Sigma_true <- R_true + Z %*% matrix(b) %*% t(Z)
-
-  R_assumed <- build_R_matrix(p, a)
-  Ri_a <- solve(R_assumed)
-  G <- matrix(b)
-  H_a <- solve(solve(G) + t(Z) %*% Ri_a %*% Z)
-
-  Xt <- des$X_trt
-  Xp <- des$X_plc
-  XRX <- t(Xt) %*% Ri_a %*% Xt +
-         t(Xp) %*% Ri_a %*% Xp
-  XtRZ <- t(Xt) %*% Ri_a %*% Z
-  XpRZ <- t(Xp) %*% Ri_a %*% Z
-  W_a <- XtRZ %*% H_a %*% t(XtRZ) +
-         XpRZ %*% H_a %*% t(XpRZ)
-  XSiX_a <- XRX - W_a
-  XSiX_a_inv <- solve(XSiX_a)
-
-  Sigma_a_inv <- Ri_a - Ri_a %*% Z %*% H_a %*%
-                 t(Z) %*% Ri_a
-
-  meat_trt <- t(Xt) %*% Sigma_a_inv %*%
-    Sigma_true %*% Sigma_a_inv %*% Xt
-  meat_plc <- t(Xp) %*% Sigma_a_inv %*%
-    Sigma_true %*% Sigma_a_inv %*% Xp
-  meat <- meat_trt + meat_plc
-
-  sandwich <- XSiX_a_inv %*% meat %*% XSiX_a_inv
-  sandwich[nc, nc]
+S_ar1 <- function(rho) {
+  sigma_change_scores(r, k, f, a, b, tt, rho = rho)
+}
+var_misspec_r <- function(rho, conv = 'A') {
+  s2_work <- if (conv == 'A') a else (1 - rho) * a
+  sandwich_gamma(r, k, f,
+                 sigma_change_scores(r, k, f, s2_work, b, tt),
+                 S_ar1(rho), tt)
 }
 
 v_sandwich <- sapply(rho_grid, var_misspec_r)
+v_sandwich_b <- sapply(rho_grid, var_misspec_r, conv = 'B')
+v_gls_ar1 <- sapply(rho_grid, function(rho)
+  var_gamma_ar1(r, k, f, a, b, tt, rho))
+v_avg_ar1 <- sapply(rho_grid, function(rho)
+  var_gamma_summary(r, k, f, S_ar1(rho), tt, 'avg'))
+v_anc_ar1 <- sapply(rho_grid, function(rho)
+  var_gamma_summary(r, k, f, S_ar1(rho), tt, 'ancova'))
+v_slp_ar1 <- sapply(rho_grid, function(rho)
+  var_gamma_summary(r, k, f, S_ar1(rho), tt, 'slope'))
+stopifnot(all(v_gls_ar1 <= v_anc_ar1),
+          all(v_gls_ar1 <= v_sandwich + 1e-12),
+          all(v_gls_ar1 <= v_sandwich_b + 1e-12),
+          all(v_sandwich_b < v_anc_ar1))
 
-des <- build_design(r, k, f, tt)
-n_post <- k + f
-w <- c(rep(-1 / r, r), rep(1 / n_post, k + f))
-v_avg_ar1 <- sapply(rho_grid, function(rho) {
-  p <- r + k + f
-  d_all <- c(seq(-r, -1), seq(1, k))
-  if (rho == 0) {
-    R_true <- build_R_matrix(p, a)
-  } else {
-    R_true <- build_R_matrix_ar1(p, a, rho, d_all)
-  }
-  Z <- des$Z
-  Sigma_true <- R_true + Z %*% matrix(b) %*% t(Z)
-  2 * as.numeric(t(w) %*% Sigma_true %*% w) /
-    cfac(r, k, f, tt)^2
-})
+cross_fun <- function(alt) function(rho)
+  var_misspec_r(rho) - var_gamma_summary(r, k, f, S_ar1(rho),
+                                         tt, alt)
+cross_anc_R <- uniroot(cross_fun('ancova'), c(0.5, 0.9))$root
+cross_slp_R <- uniroot(cross_fun('slope'), c(0.5, 0.9))$root
+i5 <- which(abs(rho_grid - 0.5) < 1e-8)
+i9 <- which(abs(rho_grid - 0.9) < 1e-8)
+ratio_avg_gls <- v_avg_ar1 / v_sandwich
 
-plot(rho_grid, v_sandwich, type = 'l', lwd = 2,
-     xlab = expression(rho[true]),
-     ylab = expression(Var(hat(gamma))),
-     main = 'CS assumed, AR(1) true',
-     ylim = range(c(v_sandwich, v_avg_ar1)))
-lines(rho_grid, v_avg_ar1, col = 'red',
-      lwd = 2, lty = 2)
-legend('topleft',
-       legend = c('GLS (CS assumed, sandwich)',
-                  'Averaged change-score'),
-       col = c('black', 'red'),
-       lty = c(1, 2), lwd = 2, bty = 'n')
+matplot(rho_grid,
+        cbind(v_sandwich, v_sandwich_b, v_gls_ar1,
+              v_anc_ar1, v_slp_ar1),
+        type = 'l', lwd = 2, lty = c(1, 5, 1, 4, 3),
+        col = c('black', 'orange', 'gray50', 'blue',
+                'darkgreen'),
+        xlab = expression(rho[true]),
+        ylab = expression(Var(hat(gamma))),
+        main = 'Working model vs AR(1) truth')
+legend('bottomleft',
+       legend = c('GLS, Convention A (sandwich)',
+                  'GLS, Convention B (sandwich)',
+                  'GLS, correct AR(1)', 'ANCOVA',
+                  'Slope change'),
+       col = c('black', 'orange', 'gray50', 'blue',
+               'darkgreen'),
+       lty = c(1, 5, 1, 4, 3), lwd = 2, bty = 'n')
 ```
+
+The averaged estimator's $\gamma$-scale variance ranges
+from `r sprintf('%.1f', min(v_avg_ar1))` to
+`r sprintf('%.1f', max(v_avg_ar1))` across
+$\rho \in [0, 0.9]$. Under Convention A, the GLS
+sandwich variance ranges from
+`r sprintf('%.2f', min(v_sandwich))` to
+`r sprintf('%.2f', max(v_sandwich))`. GLS therefore
+stays `r sprintf('%.1f', min(ratio_avg_gls))` to
+`r sprintf('%.1f', max(ratio_avg_gls))` times more
+efficient than the averaged estimator. The comparison
+with ANCOVA is different. Under Convention A, ANCOVA is
+more efficient than GLS for
+$\rho > `r sprintf('%.2f', cross_anc_R)`$, and the
+slope-change estimator for
+$\rho > `r sprintf('%.2f', cross_slp_R)`$. At
+$\rho = 0.9$ the variances are
+`r sprintf('%.2f', v_anc_ar1[i9])` for ANCOVA and
+`r sprintf('%.2f', v_sandwich[i9])` for GLS. Convention
+B tells a different story. Its sandwich variance stays
+within `r sprintf('%.0f', 100 * max(v_sandwich_b / v_gls_ar1 - 1))`%
+of correctly specified GLS over the whole grid, and
+below ANCOVA throughout. Under Convention A the loss
+relative to correct GLS is small at moderate $\rho$
+(`r sprintf('%.3f', v_sandwich[i5])` against
+`r sprintf('%.3f', v_gls_ar1[i5])` at $\rho = 0.5$).
+It grows to `r sprintf('%.0f', 100 * (v_sandwich[i9] / v_gls_ar1[i9] - 1))`%
+at $\rho = 0.9$. The working model therefore matters
+most when the raw errors are strongly correlated and
+the residual variance is not rescaled.
+
+## Nonlinear treatment effect {#sec-mean-misspec}
+
+So far the mean model has been taken as correct. GLS
+uses all of it: linear trajectories, common run-in and
+post slopes, and an effect that accrues linearly. The
+averaged and ANCOVA contrasts estimate $\gamma$ only
+after division by $c$. That step also assumes linear
+accrual. What does each estimator target when the
+effect plateaus?
+
+Every estimator here is linear in the arm means. Its
+expectation under any true between-arm difference
+$\mu_j$ at the post-randomization visits is therefore a
+fixed weighted sum of the $\mu_j$. The routine
+`expected_gamma()` computes these sums. We use a
+plateauing profile that reaches the same end-of-treatment
+difference $\gamma J_1 t$ as the linear one,
+\begin{equation}
+  \mu_j = \gamma J_1 t \,
+    \frac{1 - e^{-\kappa j}}{1 - e^{-\kappa J_1}},
+  \qquad j = 1, \dots, J_1,
+\end{equation}
+held constant through the common close. Here
+$\kappa \to 0$ gives the linear profile and
+$\kappa \to \infty$ a step at the first visit. We
+report each expectation divided by
+$\gamma$, that is, by the end-of-treatment difference
+over $J_1 t$.
+
+```{r mean-misspec}
+plateau <- function(k, f, kappa) {
+  j <- seq_len(k)
+  shape <- if (is.infinite(kappa)) rep(1, k) else
+    (1 - exp(-kappa * j)) / (1 - exp(-kappa * k))
+  mu <- k * tt * shape
+  c(mu, rep(mu[k], f))
+}
+mm_designs <- list(c(2, 2, 0), c(2, 3, 0), c(2, 3, 2))
+mm_tab <- do.call(rbind, lapply(mm_designs, function(d) {
+  do.call(rbind, lapply(c(1, 5), function(ratio) {
+    do.call(rbind, lapply(c(1, Inf), function(kap) {
+      e <- expected_gamma(d[1], d[2], d[3], 1, ratio^2, tt,
+                          plateau(d[2], d[3], kap))
+      data.frame(design = sprintf('(%d,%d,%d)', d[1], d[2], d[3]),
+                 ratio = ratio,
+                 profile = if (is.infinite(kap)) 'step' else
+                   'kappa = 1',
+                 t(e))
+    }))
+  }))
+}))
+lin_check <- expected_gamma(2, 3, 2, 1, 1, tt,
+                            c(1, 2, 3, 3, 3) * tt)
+stopifnot(isTRUE(all.equal(unname(lin_check), rep(1, 4))))
+mm_gls_230 <- mm_tab$gls[mm_tab$design == '(2,3,0)' &
+                           mm_tab$profile == 'step']
+mm_232 <- mm_tab$design == '(2,3,2)'
+
+knitr::kable(
+  mm_tab,
+  col.names = c('Design', '$\\sigma_b/\\sigma$', 'Profile',
+                'GLS', 'Averaged', 'ANCOVA', 'Slope change'),
+  caption = paste0(
+    'Expectation of each estimator divided by $\\gamma$ ',
+    'under a plateauing treatment effect with the same ',
+    'end-of-treatment difference as the linear profile. ',
+    'Under the linear profile every entry is 1.'),
+  booktabs = TRUE, escape = FALSE, digits = 3,
+  row.names = FALSE)
+```
+
+The answer is that they target different quantities.
+The averaged and ANCOVA contrasts track the mean effect
+over the post-randomization visits. Under a plateau they
+overstate the end-of-treatment slope, by up to
+`r sprintf('%.0f', 100 * (max(mm_tab$avg) - 1))`% in the
+table. GLS understates it when there is no common
+close, and its target depends on $\sigma_b/\sigma$. At
+$(2,3,0)$ with a step effect, its expectation is
+`r sprintf('%.2f', mm_gls_230[1])` times $\gamma$ at
+$\sigma_b/\sigma = 1$ and
+`r sprintf('%.2f', mm_gls_230[2])` at 5. The
+slope-change estimator is the least affected without a
+common close. With a common close the ordering changes.
+GLS is then within
+`r sprintf('%.0f', 100 * max(abs(mm_tab$gls[mm_232] - 1)))`%
+of $\gamma$, and the slope-change estimator is the most
+affected. The efficiency comparison of the preceding
+sections assumes the linear model holds. When it may
+not, the choice of estimator is also a choice of
+estimand. That choice should be settled first.
 
 # Simulation study
 
-## Design
+## Known variance components
 
-To complement the analytical results, we simulate
-trials under the following factorial design:
+The simulation has two parts. The first takes the
+variance components as known. It checks the analytic
+variances and the effect of a fixed wrong
+$\sigma_b^2$. The second, in Section
+\@ref(sec-feasible), estimates the components from the
+data. The first part uses the following factorial
+design:
 
 - $m \in \{50, 100\}$ per group
 - $(J_0, J_1, J_2) \in \{(0,2,0), (2,2,0), (2,2,2)\}$
 - $\sigma_b/\sigma \in \{1, 5\}$
-- True correlation: compound symmetry (an AR(1) truth
-  is examined analytically in Section 4 but is not
+- True covariance: the working model of Section
+  \@ref(sec-model) (an AR(1) truth is examined
+  analytically in Section \@ref(sec-robust) but is not
   simulated)
 - Analysis: GLS (correctly specified), GLS
   (misspecified), averaged change-score
 
 For each configuration, we simulate 1000 trials. The
 outcomes are the empirical standard deviation of
-$\hat\gamma$ and the empirical power. We do not assess
-coverage of nominal 95\% confidence intervals or
-empirical size at $\Delta = 0$; extending the factorial
-to $m \in \{30, 200\}$, $\sigma_b/\sigma = 20$, an
-AR(1) truth arm, and 5000 replicates remains future
-work. Test statistics use standard normal critical
-values rather than $t$, a distinction that is immaterial
-at $m \ge 50$ per group.
+$\hat\gamma$, the empirical power, and the coverage of
+nominal 95\% intervals. Each estimator here is
+equivariant under a shift of the treatment effect, so
+one minus the coverage is the empirical size at
+$\Delta = 0$. Several extensions remain future work:
+$m \in \{30, 200\}$, $\sigma_b/\sigma = 20$, an AR(1)
+truth arm, and 5000 replicates. Test statistics use
+standard normal critical values. For the two GLS arms
+the variance components are fixed, so $z$ is exact
+there. Only the averaged arm uses sample variances. For
+that arm $t$ would be exact, and the difference is
+immaterial at $m \ge 50$ per group.
 
 ```{r simulation}
 simulate_trial <- function(m, r, k, f, sigma2,
@@ -908,17 +1232,20 @@ analyze_avg <- function(trial) {
 }
 ```
 
-## Results
+## Results with known components
 
 We simulate the factorial design described above under
-compound symmetry, comparing the correctly specified GLS
-estimator, a GLS estimator that misstates the random-slope
-variance (it assumes $\sigma_b^2 = \sigma^2$ regardless of
-the truth), and the averaged change-score estimator, the
-latter rescaled to the $\gamma$ scale by dividing the
-contrast by $c$. For each cell we report the empirical
-standard deviation of $\hat\gamma$ and the empirical power
-from 1000 replicates. The Monte Carlo standard error of a
+the working covariance. The comparison includes three
+analyses. The first is the correctly specified GLS
+estimator. The second is a GLS estimator that misstates
+the random-slope variance (it assumes
+$\sigma_b^2 = \sigma^2$ regardless of the truth). The
+third is the averaged change-score estimator. We rescale
+it to the $\gamma$ scale by dividing the contrast by
+$c$. For each cell we report the empirical standard
+deviation of $\hat\gamma$, the empirical power and the
+interval coverage from
+1000 replicates. The Monte Carlo standard error of a
 tabulated power estimate is at most
 $\sqrt{0.25/1000} \approx 0.016$.
 
@@ -941,12 +1268,15 @@ sim_cell <- function(m, r, k, f, ratio, nsim, delta = 0.5,
     ea[s] <- av$estimate;  sa[s] <- av$se
   }
   pw <- function(e, s) mean(abs(e / s) > za)
+  cv <- function(e, s) mean(abs((e - delta) / s) < za)
   data.frame(
     design = sprintf('(%d,%d,%d)', r, k, f),
     ratio = ratio, m = m,
     sd_gls = sd(eg), sd_mis = sd(em), sd_avg = sd(ea),
     pow_gls = pw(eg, sg), pow_mis = pw(em, sm),
-    pow_avg = pw(ea, sa)
+    pow_avg = pw(ea, sa),
+    cov_gls = cv(eg, sg), cov_mis = cv(em, sm),
+    cov_avg = cv(ea, sa)
   )
 }
 
@@ -967,44 +1297,177 @@ knitr::kable(
   sim_res,
   col.names = c('Design', '$\\sigma_b/\\sigma$', '$m$',
                 'SD GLS', 'SD mis', 'SD avg',
-                'Pow GLS', 'Pow mis', 'Pow avg'),
+                'Pow GLS', 'Pow mis', 'Pow avg',
+                'Cov GLS', 'Cov mis', 'Cov avg'),
   caption = paste0(
     'Monte Carlo comparison of GLS (correctly specified), ',
     'GLS (misspecified $\\sigma_b^2$, assuming ',
     '$\\sigma_b^2=\\sigma^2$), and the averaged change-score ',
-    'estimator under compound symmetry (', nsim,
+    'estimator, with known variance components (', nsim,
     ' replicates, $\\Delta=0.5$, two-sided $\\alpha=0.05$). ',
     'Columns report the empirical standard deviation of ',
-    '$\\hat\\gamma$ and the empirical power. The averaged ',
+    '$\\hat\\gamma$, the empirical power, and the coverage ',
+    'of nominal 95\\% intervals. The averaged ',
     'estimator is rescaled to the $\\gamma$ scale ',
     '(contrast divided by $c$).'),
   booktabs = TRUE, escape = FALSE, digits = 3,
   row.names = FALSE)
+
+mis_cov <- range(sim_res$cov_mis)
+kc_cov <- range(sim_res$cov_gls, sim_res$cov_avg)
 ```
 
-One feature of the table warrants comment. In the
-$(0,2,0)$ rows, the correctly specified and misspecified
-GLS analyses report identical empirical standard
-deviations but different powers. With $J_0 = 0$, the
-design has two observations and two fixed effects, so
-the GLS point estimator does not depend on the assumed
-covariance, and the two analyses coincide as estimators.
-The apparent power advantage of the misspecified
-analysis therefore reflects only an anticonservative
-model-based standard error, not additional information.
-More generally, we have not tabulated empirical size at
-$\Delta = 0$ or interval coverage, so power comparisons
-across variance models in this table should not be
-interpreted as efficiency comparisons; adding size and
-coverage columns remains to be done.
+In the $(0,2,0)$ rows of the table, the correctly
+specified and misspecified GLS analyses report identical
+empirical standard deviations. Their powers differ,
+however. With $J_0 = 0$, the design has two observations
+and two fixed effects. The GLS point estimator therefore
+does not depend on the assumed covariance. The two
+analyses coincide as estimators. The apparent power
+advantage of the misspecified analysis reflects only an
+anticonservative model-based standard error. It does not
+reflect additional information. The coverage columns
+confirm this. At $\sigma_b/\sigma = 1$ the assumed value
+is correct and the two GLS arms are the same analysis.
+At $\sigma_b/\sigma = 5$ the misspecified arm's coverage
+falls as low as `r sprintf('%.3f', mis_cov[1])`. Its
+power in those rows is therefore not comparable with
+the other columns. The coverage of the correctly
+specified GLS and averaged arms ranges from
+`r sprintf('%.3f', kc_cov[1])` to
+`r sprintf('%.3f', kc_cov[2])`.
+
+## Estimated variance components {#sec-feasible}
+
+The known-components results above cannot answer the
+question raised in the Introduction. Does GLS keep its
+advantage when the variance components are estimated
+from a small sample? We therefore ran a second
+simulation with estimated components. It uses the same
+three designs and $\sigma_b/\sigma \in \{1, 5\}$, with
+$m \in \{20, 50\}$ per group and $\gamma = 0.5$. Five
+analyses are applied to each simulated trial:
+
+- REML GLS with the correct covariance form (random
+  slope plus the change-score residual of Section
+  \@ref(sec-model)), fitted with `nlme::lme` and its
+  default degrees of freedom
+- MMRM with an unstructured covariance and
+  Kenward-Roger degrees of freedom [@kenward1997],
+  fitted with `mmrm`, using the same mean model
+- ANCOVA of the post-randomization mean on the run-in
+  mean, with $\phi$ estimated (the averaged estimator
+  when $J_0 = 0$)
+- the averaged change-score $t$-test
+- the slope-change $t$-test of Section \@ref(sec-slope)
+
+All five are equivariant under a shift in $\gamma$, so
+one minus the coverage is the empirical size at
+$\gamma = 0$. The driver is
+`analysis/scripts/sim-feasible-gls.R`. Its results are
+read here from a saved file.
+
+```{r feasible-sim}
+feas_path <- file.path('..', '..', 'data', 'derived_data',
+                       'sim_feasible_gls.rds')
+feas <- readRDS(feas_path)
+nsim_feas <- attr(feas, 'nsim')
+stopifnot(all(feas$n_ok == nsim_feas))
+feas$label <- factor(feas$estimator,
+  levels = c('gls_reml', 'mmrm_us', 'ancova', 'avg', 'slope'),
+  labels = c('REML GLS', 'MMRM (US, KR)', 'ANCOVA',
+             'Averaged', 'Slope change'))
+feas_show <- feas[feas$design != '(0,2,0)' |
+                    feas$estimator %in% c('gls_reml', 'mmrm_us',
+                                          'avg'), ]
+feas_show <- feas_show[order(feas_show$ratio, feas_show$m,
+                             feas_show$design,
+                             feas_show$label), ]
+knitr::kable(
+  feas_show[, c('design', 'ratio', 'm', 'label', 'bias',
+                'emp_se', 'se_ratio', 'coverage', 'power')],
+  col.names = c('Design', '$\\sigma_b/\\sigma$', '$m$',
+                'Analysis', 'Bias', 'Emp. SE', 'SE ratio',
+                'Coverage', 'Power'),
+  caption = paste0(
+    'Simulation with estimated variance components (',
+    nsim_feas, ' replicates per cell, $\\gamma = 0.5$, ',
+    'two-sided $\\alpha = 0.05$, $t$ reference ',
+    'distributions). SE ratio is the root mean squared ',
+    'model-based SE over the empirical SE. At $(0,2,0)$ ',
+    'ANCOVA equals the averaged estimator and the slope ',
+    'change equals REML GLS, so those rows are omitted.'),
+  booktabs = TRUE, escape = FALSE, digits = 3,
+  row.names = FALSE)
+
+fs <- function(est, col, des = NULL, mm = NULL, rr = NULL) {
+  keep <- feas$estimator == est &
+    (is.null(des) | feas$design %in% des) &
+    (is.null(mm) | feas$m %in% mm) &
+    (is.null(rr) | feas$ratio %in% rr)
+  feas[keep, col]
+}
+mc_se_cov <- sqrt(0.95 * 0.05 / nsim_feas)
+cov_gls <- range(fs('gls_reml', 'coverage'))
+cov_mmrm20 <- range(fs('mmrm_us', 'coverage', mm = 20))
+runin <- c('(2,2,0)', '(2,2,2)')
+pow_gls_ri <- fs('gls_reml', 'power', runin)
+pow_best_alt <- pmax(fs('ancova', 'power', runin),
+                     fs('slope', 'power', runin))
+gls_wins <- sum(pow_gls_ri > pow_best_alt)
+se_gls_ri <- fs('gls_reml', 'emp_se', runin)
+se_best_other <- pmin(fs('mmrm_us', 'emp_se', runin),
+                      fs('ancova', 'emp_se', runin),
+                      fs('slope', 'emp_se', runin),
+                      fs('avg', 'emp_se', runin))
+gls_se_wins <- sum(se_gls_ri < se_best_other)
+se_ratio_gls <- range(fs('gls_reml', 'se_ratio'))
+```
+
+Feasible GLS keeps its advantage in the run-in cells.
+REML GLS has the smallest empirical standard error of
+the five analyses in `r gls_se_wins` of the
+`r length(pow_gls_ri)` cells with $J_0 = 2$. Its power
+exceeds that of every summary-statistic test in
+`r gls_wins` of them. Its
+coverage ranges from `r sprintf('%.3f', cov_gls[1])` to
+`r sprintf('%.3f', cov_gls[2])`, against a Monte Carlo
+standard error of about `r sprintf('%.3f', mc_se_cov)`.
+The ratio of its model-based to its empirical standard
+error ranges from `r sprintf('%.2f', se_ratio_gls[1])`
+to `r sprintf('%.2f', se_ratio_gls[2])`. The lowest
+coverage occurs at $m = 20$. Part of the power
+advantage there is therefore a slightly liberal test.
+The unstructured MMRM, even with Kenward-Roger degrees
+of freedom, covers less well at $m = 20$
+(`r sprintf('%.3f', cov_mmrm20[1])` to
+`r sprintf('%.3f', cov_mmrm20[2])`). This is consistent
+with the extra parameters it must estimate. The
+summary-statistic tests are exact under normality. Their
+coverage is within Monte Carlo error of 0.95.
+All biases are small relative to the empirical standard
+errors. These results cover only the working covariance
+used to generate the data. A feasible-GLS simulation
+under an AR(1) truth, and with smaller samples, remains
+to be done.
 
 # Numerical examples
 
 ## MIRIAD parameters
 
+We use the variance parameters of Paper 1. They come
+from the MIRIAD whole-brain atrophy data as reported by
+@frost2008 (their Table II): $\sigma_b^2 = 0.9745$ and
+$\sigma^2 = 0.3338 + 0.0025$. The two parts of
+$\sigma^2$ are a between-visit component and a
+between-scan measurement error. The outcome is percent
+brain volume change, with visits one year apart. The
+effect $\Delta = 0.25$ is in percentage points per year.
+Against the MIRIAD mean atrophy rate of 2.2261% per
+year, it is about an 11% reduction, as in Paper 1.
+Sample sizes use a two-sided 5% test with 90% power.
+
 ```{r miriad-comparison}
-# MIRIAD within-visit residual = between-visit (0.3338) +
-# between-scan measurement error (0.0025); see Paper 1.
 sigma2_ad <- 0.3338 + 0.0025
 sigma_b2_ad <- 0.9745
 
@@ -1016,138 +1479,203 @@ configs <- expand.grid(
 configs <- configs[configs$r + configs$k +
                      configs$f >= 2, ]
 
-configs$v_gls <- mapply(
-  function(r, k, f)
-    var_gamma_matrix(r, k, f, sigma2_ad,
-                     sigma_b2_ad, 1.0),
-  configs$r, configs$k, configs$f
-)
-
-configs$v_anc <- mapply(
-  function(r, k, f)
-    var_gamma_ancova(r, k, f, sigma2_ad,
-                     sigma_b2_ad, 1.0) /
-      cfac(r, k, f, 1.0)^2,
-  configs$r, configs$k, configs$f
-)
-
-configs$v_avg <- mapply(
-  function(r, k, f)
-    var_gamma_avg(r, k, f, sigma2_ad,
-                  sigma_b2_ad, 1.0) /
-      cfac(r, k, f, 1.0)^2,
-  configs$r, configs$k, configs$f
-)
-
-configs$label <- sprintf('(%d,%d,%d)',
-  configs$r, configs$k, configs$f)
+# Paper 1 merges the scan error into sigma^2; Frost et
+# al. (Eq. 17) attach it to each measured change.
+sigma_ad <- function(r, k, f, eq17 = FALSE) {
+  if (!eq17) {
+    return(sigma_change_scores(r, k, f, sigma2_ad,
+                               sigma_b2_ad, 1.0))
+  }
+  des <- build_design(r, k, f, 1.0)
+  build_R_matrix(des$p, 0.3338) + 0.0025 * diag(des$p) +
+    sigma_b2_ad * des$Z %*% t(des$Z)
+}
+gls_from_sigma <- function(r, k, f, S) {
+  des <- build_design(r, k, f, 1.0)
+  Si <- solve(S)
+  info <- t(des$X_trt) %*% Si %*% des$X_trt +
+    t(des$X_plc) %*% Si %*% des$X_plc
+  solve(info)[des$ncol_X, des$ncol_X]
+}
+all_vars <- function(r, k, f, eq17 = FALSE) {
+  S <- sigma_ad(r, k, f, eq17)
+  c(gls = gls_from_sigma(r, k, f, S),
+    anc = var_gamma_summary(r, k, f, S, 1.0, 'ancova'),
+    avg = var_gamma_summary(r, k, f, S, 1.0, 'avg'),
+    slp = var_gamma_summary(r, k, f, S, 1.0, 'slope'))
+}
 
 delta_ad <- 0.25
 za <- qnorm(0.975)
 zb <- qnorm(0.90)
-configs$n_gls <- ceiling(
-  (za + zb)^2 * configs$v_gls / delta_ad^2)
-configs$n_anc <- ceiling(
-  (za + zb)^2 * configs$v_anc / delta_ad^2)
-configs$n_avg <- ceiling(
-  (za + zb)^2 * configs$v_avg / delta_ad^2)
+n_of <- function(v) ceiling((za + zb)^2 * v / delta_ad^2)
 
-display <- configs[order(configs$v_gls),
-  c('label', 'n_gls', 'n_anc', 'n_avg')]
+v_ad <- t(mapply(all_vars, configs$r, configs$k, configs$f))
+v_17 <- t(mapply(all_vars, configs$r, configs$k, configs$f,
+                 MoreArgs = list(eq17 = TRUE)))
+stopifnot(isTRUE(all.equal(
+  unname(v_ad[, 'gls']),
+  mapply(var_gamma_matrix, configs$r, configs$k, configs$f,
+         sigma2_ad, sigma_b2_ad, 1.0))))
+n_ad <- n_of(v_ad)
+n_17 <- n_of(v_17)
+eq17_diff <- apply(abs(n_ad - n_17), 2, max)
+
+configs$label <- sprintf('(%d,%d,%d)',
+  configs$r, configs$k, configs$f)
+configs$n_gls <- n_ad[, 'gls']
+configs$n_anc <- n_ad[, 'anc']
+configs$n_avg <- n_ad[, 'avg']
+configs$n_slp <- n_ad[, 'slp']
+
+display <- configs[order(configs$n_gls),
+  c('label', 'n_gls', 'n_anc', 'n_slp', 'n_avg')]
 
 knitr::kable(
-  head(display, 15),
+  display,
   col.names = c('$(J_0,J_1,J_2)$', '$N$ GLS', '$N$ ANC',
-                '$N$ Avg'),
+                '$N$ Slope', '$N$ Avg'),
   caption = paste0(
-    'Sample size per group: GLS, ANCOVA, and ',
+    'Sample size per group for all ', nrow(display),
+    ' designs: GLS, ANCOVA, slope-change and ',
     'averaged estimators (MIRIAD parameters, ',
     '$\\Delta=', delta_ad, '$, 90\\% power). All ',
-    'variances are on the $\\gamma$ scale (ANCOVA ',
-    'and averaged contrasts divided by $c$).'),
+    'variances are on the $\\gamma$ scale.'),
   booktabs = TRUE,
   escape = FALSE,
   row.names = FALSE
 )
+
+ri <- configs$r > 0
+ri_nc <- ri & configs$f == 0
+max_anc_ratio <- max(configs$n_anc[ri] / configs$n_gls[ri])
+max_avg_ratio <- max(configs$n_avg[ri] / configs$n_gls[ri])
+max_avg_ratio_all <- max(configs$n_avg / configs$n_gls)
+slp_ratio_nc <- range(configs$n_slp[ri_nc] /
+                        configs$n_gls[ri_nc])
+lab_max_avg <- configs$label[ri][which.max(
+  configs$n_avg[ri] / configs$n_gls[ri])]
+anc_ratio_17 <- max(n_17[ri, 'anc'] / n_17[ri, 'gls'])
+avg_ratio_17 <- max(n_17[ri, 'avg'] / n_17[ri, 'gls'])
+slp_ratio_17 <- range(n_17[ri_nc, 'slp'] / n_17[ri_nc, 'gls'])
 ```
+
+Among run-in designs, the ANCOVA sample size exceeds
+the GLS sample size by a factor of up to
+`r sprintf('%.2f', max_anc_ratio)`. The averaged
+estimator needs up to
+`r sprintf('%.1f', max_avg_ratio)` times as many
+participants, at `r lab_max_avg`. That factor reflects
+the random slope retained by the level contrast
+(Section \@ref(sec-slope)). The slope-change estimator
+removes it. In run-in designs without a common close it
+needs `r sprintf('%.2f', slp_ratio_nc[1])` to
+`r sprintf('%.2f', slp_ratio_nc[2])` times the GLS
+sample size. With a common close it fares much worse,
+as Section \@ref(sec-analytic) explains. We also checked
+the residual structure. Paper 1 merges the scan error
+into $\sigma^2$. @frost2008 (Eq. 17) attach it to each
+measured change instead. We recomputed every sample
+size with their structure. The largest change per group
+is `r eq17_diff['gls']` for GLS, `r eq17_diff['anc']` for ANCOVA,
+`r eq17_diff['avg']` for the averaged estimator and
+`r eq17_diff['slp']` for the slope change. The three
+ratios quoted above become
+`r sprintf('%.2f', anc_ratio_17)`,
+`r sprintf('%.1f', avg_ratio_17)` and
+`r sprintf('%.2f', slp_ratio_17[1])` to
+`r sprintf('%.2f', slp_ratio_17[2])`.
 
 ## When to use which estimator
 
-A decision rule based on $m$, $\sigma_b/\sigma$, and
-confidence in the correlation structure requires the
-feasible-GLS simulation described in the Discussion, and
-we defer it to a revision. The results above support
-only the narrower statement that, with variance
-components taken as known, GLS dominates, and the
-penalty of the simpler estimators is largest in run-in
-designs with $J_1 \ge 2$ and high $\sigma_b/\sigma$.
+The results support a conditional recommendation. We
+state it as four points.
+
+1. If the linear mean model is credible and the
+   covariance model is reasonable, GLS is the default.
+   With estimated components and $m \ge 20$ per group it
+   kept its power advantage in our simulation, with
+   coverage close to nominal.
+2. Some trials need a fully prespecified analysis with
+   no variance components. In run-in designs with
+   $J_0 \ge 2$, no common close, and
+   $\sigma_b/\sigma \ge 2$, the slope-change $t$-test is
+   then the better simple choice. ANCOVA is usually
+   better with one run-in visit or a small
+   $\sigma_b/\sigma$.
+3. The averaged change-score contrast should not be used
+   to estimate a slope difference in a run-in design. It
+   retains the random slope, and its loss grows without
+   bound in $\sigma_b/\sigma$.
+4. If the effect may plateau, the estimand should be
+   chosen first. The estimators then target different
+   quantities, and efficiency is a secondary question.
+
+These points rest on the designs and parameter values
+studied here. They are not a general decision rule.
 
 # Discussion
 
-The estimator comparison yields a graded recommendation
-rather than a single winner. Under correct specification,
-GLS is efficient and dominates both ANCOVA and the
-averaged change-score estimator, as the ordering
+The estimator comparison yields a graded recommendation.
+No single estimator is preferred in every setting. Under
+correct specification, GLS is efficient. It dominates
+ANCOVA, the slope-change estimator and the averaged
+change-score estimator. The ordering
 $\Var_{\text{GLS}} \le \Var_{\text{ANC}} \le
-\Var_{\text{avg}}$ confirms. We note that this dominance
-is a large-sample statement: it presumes the covariance
-components are known or well estimated. With
-moderate-to-large samples and a credible covariance
-model, GLS is the appropriate default.
+\Var_{\text{avg}}$ holds on the $\gamma$ scale. The
+slope-change estimator is not ordered relative to the
+other two. Its variance does not depend on
+$\sigma_b^2$ once there is a run-in phase. It is
+therefore the strongest simple competitor when the
+random slope dominates and the run-in has at least two
+visits. Our simulation with estimated
+components suggests that the GLS advantage survives
+REML estimation at $m = 20$ and 50 per group. That
+simulation used the true covariance form, however.
 
-The misspecification analysis qualifies the case for GLS
-less than might be expected. Because GLS weights the
-data by an assumed inverse covariance, errors in the
-assumed $G$ or $R$ feed into its sampling variance, and
-the sandwich-variance calculations quantify this
-inflation. In the settings studied, however, the
-inflation never closes the gap: the misspecified GLS
-variance peaks at 5.30 in the $G$ sweep and at 2.16 in
-the $R$ sweep, against $\gamma$-scale averaged-estimator
-variances of 8.4 to 9.1 at the same design. The averaged
-change-score estimator avoids the variance components
-entirely, and ANCOVA estimates the run-in coefficient
-from the data, but under the misspecifications examined,
-neither robustness property is enough to overcome its
-efficiency deficit relative to GLS. These calculations
-take the variance components of the GLS analysis as
-fixed inputs. The open and practically important
-question, which we do not answer here, is whether
-feasible GLS, with components estimated by REML from
-small samples, keeps its advantage.
+The misspecification analysis qualifies the case for
+GLS more than the comparison with the averaged
+estimator suggests. GLS weights the data by an assumed
+inverse covariance. Errors in the assumed $G$ or $R$
+therefore feed into its sampling variance. Against the
+averaged estimator the inflation never closes the gap.
+Against ANCOVA and the slope-change estimator it
+sometimes does. GLS loses to ANCOVA when the assumed
+$\sigma_b^2$ is below about a quarter of the truth. It
+also loses when the raw errors are strongly
+autocorrelated, with $\rho$ above about 0.7. That loss
+occurs only when the working residual variance is not
+rescaled (Convention A of Paper 2). Under Convention B the loss relative to
+correctly specified GLS stays small. These calculations
+take the working covariance of the GLS analysis as a
+fixed input. A feasible-GLS simulation under a
+misspecified truth remains to be done.
 
 The practical importance of the estimator choice depends
-on the design. As the numbers of run-in and treatment
-observations grow, the phase means approach sufficiency
-for the subject-specific slope, the ANCOVA efficiency
-loss vanishes as $J_0 \to \infty$, and the relative
-efficiencies of all three estimators converge toward
-one. The gap is largest, and the choice of estimator
-therefore most consequential, in small designs with few
-observations per phase and a high slope-to-noise ratio,
-which is exactly the regime in which the estimated
-covariance is also least stable. Whether that
-instability erodes the feasible-GLS advantage enough to
-change the ranking in small studies is a question that
-the planned feasible-GLS simulation must answer; the
-known-components results presented here cannot.
+on the design. One might expect the simpler estimators
+to catch up as the phases grow longer. Section
+\@ref(sec-limits) shows they do not. The ANCOVA relative
+efficiency falls as $J_0$ or $J_1$ grows. The averaged
+estimator's falls toward zero. In this model GLS
+recovers each participant's slope from the run-in
+visits, and a phase mean is not sufficient for that
+slope. The gap is therefore larger, not smaller, in
+designs with many visits per phase. Unfortunately,
+these conclusions also depend on the linear mean model.
+Under a plateauing effect the estimators target
+different quantities (Section \@ref(sec-mean-misspec)).
 
-Two estimators not fully developed here would round out
-the comparison. The seemingly unrelated regression
-formulation of Section 2.4 treats the run-in and
-treatment periods as linked equations and offers a
-compromise between the averaged estimator and full GLS,
-at the cost of additional implementation complexity; its
-variance derivation remains to be completed. The
-constrained longitudinal data analysis estimator, on the
-other hand, uses the full covariance without committing
-to a random-effects distribution and should fall between
-ANCOVA and GLS in efficiency. A comprehensive treatment
-would compare all of these under a feasible-GLS
-simulation in which the variance components are
-estimated rather than assumed. That is precisely the
-setting in which the robustness distinctions drawn here
-become decisive.
+Two analyses are not developed here. A seemingly
+unrelated regression treats the run-in and treatment
+periods as linked equations. We have not derived its
+variance and make no claim about its efficiency. The
+constrained longitudinal data analysis models the raw
+outcomes, including baseline. Paper 1 shows that, under
+a raw-outcome model with a random intercept, it is
+never less efficient than the change-score GLS
+estimator. Comparing it with the simpler estimators
+here would require that raw-outcome model. These
+comparisons merit investigation in later work.
 
 # Conflict of interest
 
@@ -1159,39 +1687,48 @@ This work received no specific funding.
 
 # Data availability statement
 
-The `runinpower` R package implementing the GLS, ANCOVA,
-and averaged-change-score estimators (`ancova.R`,
-`averaged.R`), the simulation drivers, and the shared
-bibliography across the four-paper compendium are
-openly available in the project repository at
+The `runinpower` R package implements the GLS, ANCOVA,
+averaged and slope-change estimators (`variance.R`,
+`ancova.R`, `averaged.R`, `summary-estimators.R`). The
+package, the simulation driver, and the shared
+bibliography across the four-paper compendium are openly
+available in the project repository at
 [https://github.com/rgt47/runinpower](https://github.com/rgt47/runinpower).
 Specific paths are listed in the Reproducibility section
 below.
 
 # Reproducibility
 
-We rendered this manuscript with R 4.4.x. The principal
-packages used are the in-package `runinpower` source,
-`tinytest` (testing harness), and `rmarkdown` plus
-`bookdown` for the manuscript build. The GLS comparator
-in the simulation is implemented directly in the
-manuscript source (`analyze_gls` in the simulation
-chunk); we use no external mixed model fitter.
+This manuscript was rendered with `r R.version.string`.
+The principal packages used are the in-package
+`runinpower` source, `tinytest` (testing harness), and
+`rmarkdown` plus `bookdown` for the manuscript build.
+The known-components simulation implements GLS directly
+in the manuscript source (`analyze_gls` in the
+simulation chunk). The estimated-components simulation
+uses `nlme` (version `r packageVersion('nlme')`) and
+`mmrm`. Its versions are stored with its results.
 
-**Random-number generator.** The Monte Carlo simulation
-comparing the three estimators sets `set.seed(20260418)`
-once, immediately before the replicate loop. We perform
-no per-replicate reseeding, so the full replicate
-stream, and hence the tabulated results, follow
-deterministically from that single seed.
+Random-number generator. The known-components
+simulation sets `set.seed(20260418)` once, immediately
+before the replicate loop. We perform no per-replicate
+reseeding, so its results follow deterministically from
+that seed. The estimated-components driver runs its
+twelve cells in parallel with the `L'Ecuyer-CMRG`
+generator. Cell $i$ sets the seed $20261118 + i$, so
+its results do not depend on the number of cores.
 
-**Data and code availability.** The R package source is at
-`R/`. Simulation drivers are at `analysis/scripts/`. The
-companion manuscripts (Papers 1, 2, 3) are at
-`analysis/report/{01,02,03}-*/`. The manuscript source and
-shared bibliography (`references.bib`, a symlink to
-`../../references.bib`) are at
-`analysis/report/04-gls-vs-ttest/`.
+Data and code availability. The R package source is at
+`R/`. The estimated-components driver is
+`analysis/scripts/sim-feasible-gls.R`. Run from the
+repository root after installing the package with
+`Rscript analysis/scripts/sim-feasible-gls.R 500`. It
+writes `analysis/data/derived_data/sim_feasible_gls.rds`,
+which this manuscript reads. The companion manuscripts
+(Papers 1, 2, 3) are at `analysis/report/{01,02,03}-*/`.
+The manuscript source and the shared bibliography
+(`references.bib`, a symlink to `../../references.bib`)
+are at `analysis/report/04-gls-vs-ttest/`.
 
 # References
 

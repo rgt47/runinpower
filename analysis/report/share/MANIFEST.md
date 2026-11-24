@@ -28,3 +28,7 @@
 | `02-correlation-2026-09-07-1245-4edc432-wip.pdf` | `~/prj/res/04-runin-power-analysis/runinpower/analysis/report/02-correlation/report.Rmd` | `4edc432-wip` | 2026-09-07 12:45 PDT |
 | `03-allocation-2026-09-07-1245-4edc432-wip.pdf` | `~/prj/res/04-runin-power-analysis/runinpower/analysis/report/03-allocation/report.Rmd` | `4edc432-wip` | 2026-09-07 12:45 PDT |
 | `04-gls-vs-ttest-2026-09-07-1245-4edc432-wip.pdf` | `~/prj/res/04-runin-power-analysis/runinpower/analysis/report/04-gls-vs-ttest/report.Rmd` | `4edc432-wip` | 2026-09-07 12:45 PDT |
+| `01-runin-power-2026-11-19-1253-79eeab2-wip.pdf` | `~/prj/res/04-runin-power-analysis/runinpower/analysis/report/01-runin-power/report.Rmd` | `79eeab2-wip` | 2026-11-19 12:53 PST |
+| `02-correlation-2026-11-19-1253-79eeab2-wip.pdf` | `~/prj/res/04-runin-power-analysis/runinpower/analysis/report/02-correlation/report.Rmd` | `79eeab2-wip` | 2026-11-19 12:53 PST |
+| `03-allocation-2026-11-19-1253-79eeab2-wip.pdf` | `~/prj/res/04-runin-power-analysis/runinpower/analysis/report/03-allocation/report.Rmd` | `79eeab2-wip` | 2026-11-19 12:53 PST |
+| `04-gls-vs-ttest-2026-11-19-1253-79eeab2-wip.pdf` | `~/prj/res/04-runin-power-analysis/runinpower/analysis/report/04-gls-vs-ttest/report.Rmd` | `79eeab2-wip` | 2026-11-19 12:53 PST |

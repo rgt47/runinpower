@@ -34,10 +34,22 @@ marginal_reduction <- function(r, k, f, sigma2,
 #' @param sigma2 Numeric. Residual variance.
 #' @param sigma_b2 Numeric. Random slope variance.
 #' @param t_interval Numeric. Observation spacing.
-#' @return A list with components r, k, f, variance.
+#' @param var_fun Function with signature
+#'   `(r, k, f, sigma2, sigma_b2, t_interval, ...)`
+#'   returning the per-pair variance. Defaults to
+#'   [var_gamma_matrix()].
+#' @param ... Further arguments passed to `var_fun`.
+#' @param tol Numeric. Relative tolerance used to
+#'   identify allocations tied with the minimum.
+#' @return A list with components r, k, f, variance
+#'   (the first minimizer in enumeration order) and
+#'   ties, a data frame of every allocation whose
+#'   variance is within `tol` of the minimum.
 #' @export
 optimal_allocation <- function(p, sigma2, sigma_b2,
-                               t_interval) {
+                               t_interval,
+                               var_fun = var_gamma_matrix,
+                               ..., tol = 1e-9) {
   stopifnot(p >= 2)
   configs <- expand.grid(
     r = 0:(p - 1),
@@ -49,18 +61,23 @@ optimal_allocation <- function(p, sigma2, sigma_b2,
 
   configs$variance <- sapply(seq_len(nrow(configs)),
     function(i) {
-      var_gamma_matrix(
+      var_fun(
         configs$r[i], configs$k[i], configs$f[i],
-        sigma2, sigma_b2, t_interval
+        sigma2, sigma_b2, t_interval, ...
       )
     })
 
+  v_min <- min(configs$variance)
   best <- configs[which.min(configs$variance), ]
+  ties <- configs[configs$variance - v_min <=
+                    tol * abs(v_min), ]
+  rownames(ties) <- NULL
   list(
     r = best$r,
     k = best$k,
     f = best$f,
-    variance = best$variance
+    variance = best$variance,
+    ties = ties
   )
 }
 

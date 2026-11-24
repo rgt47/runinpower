@@ -5,44 +5,41 @@ title: |
 author: "Ronald G. Thomas, Ph.D.\\thanks{Wertheim School of Public Health, UCSD; ORCID: 0000-0003-1686-4965}"
 date: '`r format(Sys.Date(), "%B %d, %Y")`'
 abstract: |
-  **Background.** Longitudinal clinical trials often
-  incorporate pre-randomization (run-in) and post-treatment
-  (common close) observations to improve estimator efficiency.
-  Closed-form power and sample-size formulas for these
-  augmented designs under linear mixed-effects models with
-  random slopes have remained scattered across the literature.
-  They are also only partially specified, so applied
-  sample-size calculation becomes cumbersome.
-  **Methods.** We derive closed-form power and sample-size
-  formulas for three nested cases: (i) two run-in observations,
-  (ii) an arbitrary number $J_0$ of run-in observations, and
-  (iii) $J_0$ run-in plus $J_2$ common close observations. All
-  derivations proceed via the Woodbury matrix identity applied
-  to the GLS estimator under change-score parameterization.
-  We express the formulas in terms of the residual variance
-  $\sigma^2$, the random-slope variance $\sigma_b^2$, and the
-  observation spacing $t$, which enables direct computation of
-  required sample sizes.
-  **Results.** We use parameters from Alzheimer's disease
-  neuroimaging trials for a numerical example, where the
-  signal-to-noise ratio $\sigma_b / \sigma \approx 1.7$ is
-  favorable. Two run-in observations reduce the required
-  sample size by 62\% (from 385 to 145 per group), and adding
-  two common close observations raises the reduction to 82\%.
-  The magnitude of the gain depends on $\sigma_b / \sigma$.
-  Across a representative range of slope variability, the
-  reduction from two run-in observations spans roughly 14\% at
-  low ratios to 76\% at high ratios. The closed-form
-  expressions let us run this sensitivity analysis with
-  respect to $\sigma_b / \sigma$ without re-running simulation.
-  **Conclusions.** We report closed-form expressions, derived
-  via the Woodbury identity, for the variance of the
-  treatment-effect estimator under random-slopes
-  longitudinal-trial designs with run-in and common close
-  observations. These results serve as a foundation for the
-  AR(1) extension (Paper 2), the optimal-allocation problem
-  (Paper 3), and the GLS-versus-ANCOVA-versus-averaged
-  estimator comparison (Paper 4) in this compendium.
+  **Background.** Longitudinal trials can add visits before
+  randomization (run-in) and after treatment stops (here called
+  the common close). Both can sharpen the estimated treatment
+  effect on the rate of change. Power formulas for
+  these designs under random-slope models are scattered and
+  incomplete.
+  **Methods.** We study the GLS analysis of change scores under
+  a linear model with a shared random slope. The Woodbury
+  identity gives the variance of the treatment effect. We obtain
+  a closed form for two run-in visits and one on-treatment
+  visit. For general numbers of visits in each phase we give an
+  exact matrix expression and evaluate it numerically. It
+  reduces to the Frost and Ard-Edland formulas as special cases.
+  We also examine period-specific slopes, a decaying
+  post-treatment offset, and designs of equal length.
+  **Results.** We use variance components from an Alzheimer's
+  disease imaging cohort. There the ratio of slope to residual
+  standard deviation, $\sigma_b / \sigma$, is about 1.7. With
+  two on-treatment visits held fixed, two run-in visits cut the
+  sample size per group from 385 to 145 (62\%). Two further
+  common close visits raise the reduction to 82\%. Across a
+  range of slope variability, the run-in reduction runs from
+  about 14\% to 76\%. At equal trial length the augmented
+  designs still need fewer participants. However, the gains
+  depend strongly on the model. A correlation of 0.9 between
+  run-in and on-treatment slopes raises that run-in sample size
+  from 145 to 194. A decaying
+  post-treatment offset biases the estimate upward.
+  **Conclusions.** Run-in and common close visits can greatly
+  reduce sample size under a shared-slope model. The common
+  close gain rests on untestable assumptions about
+  post-treatment trajectories. Designers should check
+  sensitivity to them.
+  These results support the three companion papers in this
+  compendium.
 output:
   bookdown::pdf_document2:
     latex_engine: xelatex
@@ -85,142 +82,166 @@ knitr::opts_chunk$set(
 
 # Introduction
 
-The run-in period has served multiple purposes in clinical trial
-design, from identifying compliant participants to washing out
-prior treatments [@packer2017]. A distinct and methodologically
-important use has since emerged in trials where the primary
-outcome is a rate of change. There, pre-randomization
-observations estimate each participant's baseline trajectory,
-and incorporating that estimate into the analysis model
-substantially increases statistical power.
+The run-in period has served several purposes in clinical trial
+design. These range from identifying compliant participants to
+washing out prior treatments [@packer2017]. Early statistical
+work treated the run-in as a screening device. It asked when
+screening improves efficiency and when it is cost-effective
+[@brittain1990; @schechtman1993]. A second, and
+methodologically important, use has since emerged in trials with
+a rate of change as the primary outcome. In such trials,
+pre-randomization observations estimate each participant's
+baseline trajectory. Including that estimate in the analysis
+model substantially increases statistical power.
 
-@frost2008 established the theoretical
-foundation for this approach within the linear mixed effects
-framework. Their key insight was straightforward: when
-between-subject variability in rates of change is large
-relative to measurement error, pre-randomization observations
-carry valuable information about each participant's underlying
-trajectory. That information reduces the residual variance of
-the treatment effect estimator. Working with neuroimaging
-outcomes in Alzheimer's disease trials, where the ratio of
+@frost2008 set out the theoretical basis for this approach
+within the linear mixed effects framework. Their central point
+was straightforward. Suppose that between-subject variability in
+rates of change is large relative to measurement error. Then
+pre-randomization observations carry useful information about
+each participant's underlying trajectory. That information
+reduces the residual variance of the treatment effect estimator.
+Frost and colleagues worked with neuroimaging outcomes in
+Alzheimer's disease trials. For these outcomes the ratio of
 slope variability to measurement error is particularly
-favorable, they demonstrated sample size reductions of
-30--45%.
+favorable. They showed sample size reductions of 30 to 45%.
+Those figures compare designs of the same length and the same
+number of scans. Frost and colleagues also gave a general
+run-in model with arbitrary visit times (their Eq. 18). They
+evaluated it numerically for designs with several run-in and
+on-treatment scans.
 
-@wang2019 extended this framework by proposing
-two-period linear mixed effects models that jointly model
-run-in and post-randomization data, rather than treating run-in
-observations merely as covariates. Their approach yields
-additional power gains of up to 15% and enables unequal
-randomization ratios without power loss. This follows because
-run-in observations effectively contribute placebo-equivalent
-information for all participants.
+@wang2019 extended this framework with two-period linear mixed
+effects models. These models fit run-in and post-randomization
+data jointly, instead of using run-in observations merely as
+covariates. Their approach yields additional power gains of up
+to 15%. It also allows unequal randomization ratios without loss
+of power. The reason is that run-in observations contribute, in
+effect, placebo-equivalent information for all participants.
 
-A parallel literature has developed closed-form variance and
-sample size formulae for the random coefficient regression
-model without a run-in phase. @lu2009 derived the variance of
-the constrained longitudinal data analysis estimator and its
-relation to analysis of covariance, and @lu2010 established
-efficiency conditions under which the two approaches coincide.
-@hu2021 generalized these results to random coefficient
-regression models with monotone missing data and variable
-follow-up, providing variance, power, and sample size
-expressions illustrated with data from the Alzheimer's Disease
-Neuroimaging Initiative. These formulae apply to designs with
-$J_0 = 0$ run-in observations and an arbitrary post-randomization
-visit schedule, and serve as the baseline case that we extend here.
+A parallel literature gives closed-form variance and sample size
+formulae for the random coefficient regression model without a
+run-in phase. @lu2009 derived the variance of the constrained
+longitudinal data analysis estimator. They also related it to
+analysis of covariance. @lu2010 established efficiency
+conditions under which the two approaches coincide. @hu2021
+generalized these results to random coefficient regression
+models with monotone missing data and variable follow-up. They
+gave variance, power, and sample size expressions, illustrated
+with data from the Alzheimer's Disease Neuroimaging Initiative.
+These formulae apply to designs with $J_0 = 0$ run-in
+observations and an arbitrary post-randomization visit schedule.
+They serve as the baseline case that we extend here.
 
 The CRAN reference implementation of the $J_0=0$ formulae is
 the `longpower` package [@iddi2022]. It provides the routines
 `edland.linear.power()`, `diggle.linear.power()`, and
 `liu.liang.linear.power()` for slope-comparison trials with
 random intercepts and slopes [@ard2011; @diggle2002; @liuliang1997].
-A complementary implementation is the Stata package `slopepower`
-[@nash2021], which obtains power for slope-comparison trials by
-simulating from a fitted mixed model rather than by evaluating a
-closed form. It addresses the same design question, but it does
-not cover run-in or common close phases, and its simulation
-route does not expose the variance as an explicit function of
-the design counts.
-We show in Section 3.3 that the closed-form result derived below
-reduces to the Ard-Edland slope-variance formula implemented in
-`edland.linear.power()` at the boundary $J_0 = J_2 = 0$, and
-to the Diggle compound-symmetry formula when additionally
-$\sigma_b^2 = 0$. The generalization developed here therefore
-embeds the existing `longpower` formulae as the baseline case
-against which the efficiency gains from run-in and common
-close observations are measured.
+The Stata package `slopepower` [@nash2021] is a complementary
+implementation. It obtains power for slope-comparison trials by
+simulating from a fitted mixed model, rather than by evaluating
+a closed form. It addresses the same design question. However,
+it does not cover run-in or common close phases. In addition,
+its simulation route does not expose the variance as an explicit
+function of the design counts.
+We show in Section \@ref(sec-general-j0) that the variance
+expression derived below reduces to the Ard-Edland
+slope-variance formula at the boundary
+$J_0 = J_2 = 0$. This is the formula implemented in
+`edland.linear.power()`. When in addition $\sigma_b^2 = 0$, the
+result reduces to the Diggle compound-symmetry formula. The
+generalization developed here therefore contains the existing
+`longpower` formulae as its baseline case. The efficiency gains
+from run-in and common close observations are measured against
+that baseline.
 
-Despite these advances, no general closed-form power formula
-has been derived that simultaneously accounts for an arbitrary
-number of run-in observations and a separate set of common
-close observations collected after treatment cessation. The
-common close phase, in which all participants are observed
-off-treatment following the randomized period, provides
-additional information about individual trajectories at no
-cost to the treatment comparison. Post-treatment observation
-periods appear in delayed-start and randomized withdrawal
-designs aimed at distinguishing symptomatic from
-disease-modifying effects [@sperling2014]. However, the
-contribution of the common close to statistical efficiency
-within the GLS framework has not been formally characterized.
-The delayed-start design [@liuseifert2015] is the closest
-relative. It also observes participants after the initial
-randomized period, but it does so to test whether an
-early-treatment group retains an advantage over a late-start
-group. That is, the post-randomization phase carries its own
-treatment contrast and its own estimand. The common close
-considered here serves the different purpose of sharpening the
-estimate of each participant's underlying slope, with all
-participants off treatment and no contrast attached to the
-phase itself. A formal comparison of the two estimands, and of
-the assumptions each requires about post-cessation
-trajectories, is beyond the scope of this paper. The common
-close construction's own assumption (a frozen, non-decaying
-treatment offset carried through the common close phase) is
-stated explicitly where the change score is defined below, in
-the 'General formula with common close' subsection
-('Carryover assumption' paragraph).
+One setting has not, to the best of our knowledge, been
+treated. That setting adds a separate set of off-treatment
+observations after the randomized treatment period. We call
+this phase the 'common close'. In it all participants are
+observed off treatment. Under the model of this paper the phase
+adds information about individual trajectories. That gain,
+however, depends on an assumption about what happens to the
+treatment effect once treatment stops (Section
+\@ref(sec-common-close)). We note that the term has an
+established and different meaning in Alzheimer's disease
+prevention trials. There, a 'common close' design follows every
+participant on blinded treatment until a common calendar end
+date, so that follow-up length varies [@tariot2018]. Our usage
+is closer to a fixed-length washout or post-treatment follow-up.
+We keep the term for consistency with the companion papers.
+Post-treatment observation periods appear in delayed-start and
+randomized withdrawal designs. These designs aim to distinguish
+symptomatic from disease-modifying effects [@sperling2014].
+However, the contribution of the common close to statistical
+efficiency within the GLS framework has not been formally
+characterized. The delayed-start design [@liuseifert2015] is the
+closest relative. It also observes participants after the
+initial randomized period. Its purpose, however, is to test
+whether an early-treatment group keeps an advantage over a
+late-start group. That is, its post-randomization phase carries
+its own treatment contrast and its own estimand. The common
+close considered here has a different purpose. It sharpens the
+estimate of each participant's underlying slope. All
+participants are off treatment, and no contrast is attached to
+the phase itself. A formal comparison of the two estimands is
+beyond the scope of this paper. The same holds for the
+assumptions each requires about post-cessation trajectories.
+The common close construction makes its own assumption: a
+frozen, non-decaying treatment offset carried through the common
+close phase. We state this assumption explicitly where the
+change score is defined below. It appears in the 'General
+formula with common close' subsection ('Carryover assumption'
+paragraph).
 
-We present three results. First, we derive a simple
-closed-form variance formula for the treatment effect
-estimator when exactly two run-in observations precede
-randomization (Section 3.2). Second, we generalize this
-formula to an arbitrary number $J_0$ of run-in observations
-(Section 3.3). Third, we further extend to include $J_2$ common
-close observations collected after treatment cessation
-(Section 3.4). All derivations proceed from the generalized
-least squares estimator under the Woodbury matrix identity,
-yielding expressions in terms of the residual variance
-$\sigma^2$, the random slope variance $\sigma_b^2$, and the
-observation spacing $t$. Section 5 provides numerical
-examples using parameters estimated from Alzheimer's disease
-neuroimaging studies.
+We shall present three results. First, we derive a closed-form
+variance formula for the treatment effect estimator when there
+are two run-in observations and one post-randomization
+observation, $(J_0, J_1, J_2) = (2, 1, 0)$ (Section
+\@ref(sec-case2)). Second, we give an exact matrix expression
+for an arbitrary number $J_0$ of run-in observations (Section
+\@ref(sec-general-j0)). Third, we extend it to include $J_2$
+common close observations (Section \@ref(sec-common-close)).
+The general expressions are exact but are evaluated
+numerically. We have not derived a symbolic closed form beyond
+$(2, 1, 0)$. With equally spaced visits, the general run-in
+case is a special case of the model of @frost2008 (their
+Eq. 18). The new element is the common close phase. All
+derivations start from the generalized least squares estimator
+of the change-score model and use the Woodbury matrix identity.
+The expressions involve the residual variance $\sigma^2$, the
+random slope variance $\sigma_b^2$, and the observation spacing
+$t$. Section \@ref(sec-numerical) gives numerical examples with
+parameters estimated from Alzheimer's disease neuroimaging
+studies. It also reports comparisons at equal trial length and
+the sensitivity of the gains to the model assumptions.
 
 # Model
 
 ## General formulation
 
-We consider a two-arm longitudinal clinical trial in which $N$
-participants are observed at equally spaced time points across
-three phases: a run-in period (pre-randomization), a treatment
-period (post-randomization), and an optional common close
-period (post-treatment). Let $Y_{ij}$ denote the outcome for
-participant $i$ at time point $j$. The observation schedule is:
+We consider a two-arm longitudinal clinical trial with $N$
+participants. Each participant is observed at equally spaced
+time points across three phases. These are a run-in period
+(pre-randomization), a treatment period (post-randomization),
+and an optional common close period (post-treatment). Let
+$Y_{ij}$ denote the outcome for participant $i$ at time point
+$j$. The observation schedule is:
 
-- **Run-in:** $j = -J_0, -J_0+1, \ldots, -1$ (all participants
+- Run-in: $j = -J_0, -J_0+1, \ldots, -1$ (all participants
   untreated)
-- **Randomization visit:** $j = 0$ (baseline)
-- **Treatment period:** $j = 1, 2, \ldots, J_1$ (participants
+- Randomization visit: $j = 0$ (baseline)
+- Treatment period: $j = 1, 2, \ldots, J_1$ (participants
   randomized to treatment or placebo)
-- **Common close:** $j = J_1+1, J_1+2, \ldots, J_1+J_2$ (all
-  participants off-treatment)
+- Common close: $j = J_1+1, J_1+2, \ldots, J_1+J_2$ (all
+  participants off treatment)
 
 Throughout, the phase counts $(J_0, J_1, J_2)$ correspond
 one-to-one to the arguments `r` (run-in), `k`
-(post-randomization), and `f` (common close) of the
-accompanying `runinpower` package functions used in the code
-chunks below.
+(post-randomization), and `f` (common close). These are the
+arguments of the accompanying `runinpower` package functions
+used in the code chunks below.
 
 We model the outcome as
 \begin{equation}
@@ -238,10 +259,10 @@ effects independent across visits, and $\varepsilon_{ij}
 \sim N(0, \sigma_\varepsilon^2)$ are independent
 between-scan measurement errors. This three-component
 within-subject variance structure follows
-@frost2008 (their Eq. 17). Because
-$u_{ij}$ and $\varepsilon_{ij}$ are both independent across
-visits, under a single scan per visit they enter every
-formula below only through their sum. We therefore write
+@frost2008 (their Eq. 17). Both
+$u_{ij}$ and $\varepsilon_{ij}$ are independent across
+visits. As a result, with a single scan per visit they enter
+every formula below only through their sum. We therefore write
 $w_{ij} = u_{ij} + \varepsilon_{ij}$ for the total
 within-visit residual, with
 
@@ -284,8 +305,9 @@ $t$, so $t_j = jt$.
 For the common close phase ($j > J_1$), both treatment and
 placebo groups revert to a common off-treatment slope. We
 model this by setting $g_i = 0$ for all participants during
-the common close, so that the slope for both groups is $\beta
-+ b_i$ in this phase. This is equivalent to replacing the
+the common close. The slope for both groups in this phase is
+then $\beta
++ b_i$. This is equivalent to replacing the
 treatment indicator with $g_i \cdot I(1 \le j \le J_1)$ in
 model \eqref{eq:model}.
 
@@ -299,25 +321,27 @@ change scores relative to the randomization visit:
 \end{equation}
 
 This eliminates the intercept $\alpha$ and the random
-intercept $a_i$. We note that the change-score approach
-is algebraically equivalent to constrained longitudinal
-data analysis (cLDA) under compound symmetry. There, the
-baseline is included in the response vector with a
-common-mean constraint across treatment groups
-[@laird1982;
-@wang2022].
-The variance formulas derived below therefore apply
-to both change-score and cLDA analyses of run-in
-designs. Because the change-score eliminates $a_i$,
-the resulting formulas depend on only two variance
-components ($\sigma^2, \sigma_b^2$) rather than the
-three ($\sigma^2, \sigma_a^2, \sigma_b^2$) required
-by the raw-outcome model. @zhao2022 show that
-ignoring the intercept-slope correlation in the
-three-component model can produce anticonservative
-sample sizes. The change-score approach avoids this
-issue by construction, at the cost of discarding
-information about $\sigma_a^2$.
+intercept $a_i$. All variance formulas in this paper are for
+the GLS analysis of these change scores. They are not, in
+general, the variances of the constrained longitudinal data
+analysis (cLDA). In cLDA the randomization-visit outcome is
+kept in the response vector, with a mean common to both arms
+[@liu2009; @lu2010]. Under model \eqref{eq:model} the two
+analyses coincide only in the limit
+$\sigma_a^2 / \sigma^2 \to \infty$. For finite $\sigma_a^2$ the
+constrained analysis uses the fact that the randomization-visit
+mean is shared across arms. As a result it is more efficient,
+sometimes substantially. Section \@ref(sec-clda) quantifies
+the difference. The change-score formulas are therefore
+conservative for a full-data constrained analysis. On the
+other hand, the change score depends on only two variance
+components ($\sigma^2, \sigma_b^2$). The raw-outcome model
+requires three ($\sigma^2, \sigma_a^2, \sigma_b^2$), and
+@zhao2022 show that ignoring the intercept-slope correlation
+in that model can produce anticonservative sample sizes. The
+change-score approach avoids this issue by construction. The
+cost is that it discards information about $\gamma$ carried by
+the common randomization-visit mean.
 
 The change-score formulation yields
 \begin{equation}
@@ -327,7 +351,7 @@ The change-score formulation yields
   \label{eq:change_model}
 \end{equation}
 for $j \ne 0$. The change-score vector for participant $i$
-has dimension $J = J_0 + J_1 + J_2$, encompassing all three phases.
+has dimension $J = J_0 + J_1 + J_2$ and covers all three phases.
 
 ## Covariance structure
 
@@ -352,18 +376,18 @@ The residual covariance has the structure
   \label{eq:R}
 \end{equation}
 
-This follows because $w_{ij} = u_{ij} + \varepsilon_{ij}$
-are independent across visits with common variance
+The reason is that the $w_{ij} = u_{ij} + \varepsilon_{ij}$
+are independent across visits, with common variance
 $\sigma^2 = \sigma_u^2 + \sigma_\varepsilon^2$. The shared
 baseline residual $w_{i0}$ induces positive correlation among
 all change scores. Thus
 $R = \sigma^2(\mathbf{I}_J + \mathbf{1}_J \mathbf{1}_J')$.
-Both within-visit components enter $R$ identically because
+Both within-visit components enter $R$ identically. That is,
 $u_{i0}$ and $\varepsilon_{i0}$ are differenced out of every
-change score in the same way. This is why only their sum
+change score in the same way. For this reason only their sum
 $\sigma^2$ is identified from single-scan designs.
 
-# Variance of the Treatment Effect Estimator
+# Variance of the treatment effect estimator
 
 ## GLS estimation and the Woodbury identity
 
@@ -379,11 +403,11 @@ with $\Var(\hat{\boldsymbol{\beta}}) = (X' \Sigma^{-1} X)^{-1}$,
 where $X$ is the fixed effects design matrix and $\mathbf{c}$
 is the stacked change-score vector. Our target is
 $\Var(\hat{\gamma})$, the variance of the treatment effect
-estimator, which is the diagonal element of
+estimator. It is the diagonal element of
 $(X' \Sigma^{-1} X)^{-1}$ corresponding to $\gamma$.
 
-The key computational tool is the Woodbury matrix identity.
-Since $\Sigma = R + Z G Z'$ with scalar $G = \sigma_b^2$:
+The main computational tool is the Woodbury matrix identity.
+With $\Sigma = R + Z G Z'$ and scalar $G = \sigma_b^2$, it gives
 \begin{equation}
   \Sigma^{-1} = R^{-1} - R^{-1} Z
     \bigl(G^{-1} + Z' R^{-1} Z\bigr)^{-1}
@@ -392,7 +416,7 @@ Since $\Sigma = R + Z G Z'$ with scalar $G = \sigma_b^2$:
 \end{equation}
 
 This avoids direct inversion of the $J \times J$ matrix
-$\Sigma$ and enables closed-form results because $R^{-1}$
+$\Sigma$. It also allows closed-form results, since $R^{-1}$
 has a known simple structure.
 
 From $R = \sigma^2(\mathbf{I}_J + \mathbf{1}_J
@@ -420,7 +444,7 @@ and
   \label{eq:H}
 \end{equation}
 
-Let $a = \sigma^2$ and $b = \sigma_b^2$ for conciseness.
+Let $a = \sigma^2$ and $b = \sigma_b^2$ for brevity.
 Define
 \begin{equation}
   \eta_J = \frac{a(J+1) + J\, t^2 b}{a(J+1)}
@@ -432,8 +456,8 @@ so that $(G^{-1} + Z'R^{-1}Z)^{-1} = b / \eta_J$.
 ### Per-participant information, compact form
 
 Let $X_i$, $Z_i$, and $R_i$ denote the per-participant fixed
-effects design, random effects design, and residual covariance,
-and define the scalar
+effects design, random effects design, and residual covariance.
+Define the scalar
 \begin{equation}
   \mathcal{J}_i
   = Z_i' R_i^{-1} Z_i + G^{-1}
@@ -452,24 +476,24 @@ the GLS information matrix is
 and the total information is $X' \Sigma^{-1} X = \sum_i
 X_i' \Sigma_i^{-1} X_i$, with $\Var(\hat{\boldsymbol{\beta}})
 = (X' \Sigma^{-1} X)^{-1}$. Two features of this form are used
-later. First, under a single random slope, $\mathcal{J}_i$ is
-a scalar, so (\ref{eq:perpt_info}) is a rank-one correction of
-the OLS-style information $X_i' R_i^{-1} X_i$. Second, because
-per-participant contributions add, heterogeneous designs
-(varying $J_0$, $J_2$, or dropout patterns) are accommodated by
-summing (\ref{eq:perpt_info}) over the relevant strata.
+later. First, under a single random slope $\mathcal{J}_i$ is
+a scalar. Hence (\ref{eq:perpt_info}) is a rank-one correction
+of the OLS-style information $X_i' R_i^{-1} X_i$. Second,
+per-participant contributions add. As a result, heterogeneous
+designs (varying $J_0$, $J_2$, or dropout patterns) are handled
+by summing (\ref{eq:perpt_info}) over the relevant strata.
 
 ## Case 1: Standard design, no run-in ($J_0=0$, $J_1=2$, $J_2=0$)
 
 This case reproduces the result in
-@frost2008, Section 3.1.1, and
-is the $J_0 = 0$ baseline of the random coefficient regression
-power formulae of @lu2009 and @hu2021. It serves as
-verification for our framework.
+@frost2008, Section 3.1.1. It is
+also the $J_0 = 0$ baseline of the random coefficient regression
+power formulae of @lu2009 and @hu2021. It serves as a check on
+our framework.
 
 With $J_0=0$ and $J_1=2$, there are $J = 2$ change scores
 $(c_{i,1},\, c_{i,2})$ at post-randomization times $(t,\,
-2t)$. Since there is no run-in, the model has two fixed
+2t)$. There is no run-in. The model therefore has two fixed
 effects: the placebo slope $\beta$ and the treatment effect
 $\gamma$.
 
@@ -529,35 +553,23 @@ participant pair) is the $(2,2)$ element:
 \end{equation}
 
 This agrees with Frost et al. (2008), Section 3.1.1. For
-$m$ participants per group:
+$m$ participants per group,
 $\Var(\hat{\gamma}) = (\sigma^2 + 2\sigma_b^2 t^2) /
-(m t^2)$. This serves as the baseline against which the
-run-in designs are compared.
+(m t^2)$. The run-in designs are compared against this
+baseline.
 
-## Case 2: Two run-in observations ($J_0=2$, $J_1=1$, $J_2=0$)
+## Case 2: Two run-in observations ($J_0=2$, $J_1=1$, $J_2=0$) {#sec-case2}
 
 We now have $J = 3$ change scores $(c_{i,-2},\, c_{i,-1},\,
-c_{i,1})$ at times $(-2t,\, -t,\, t)$, the baseline visit at
-time $0$ having been differenced away. The fixed effects
+c_{i,1})$ at times $(-2t,\, -t,\, t)$. The baseline visit at
+time $0$ has been differenced away. The fixed effects
 design matrix separates the run-in slope $\delta$ from the
-post-randomization slopes:
-$$
-  X_i^{(\text{trt})} = \begin{pmatrix}
-    -2t & 0 & 0 \\ -t & 0 & 0 \\ 0 & t & t
-  \end{pmatrix}, \qquad
-  X_i^{(\text{plc})} = \begin{pmatrix}
-    -2t & 0 & 0 \\ -t & 0 & 0 \\ 0 & t & 0
-  \end{pmatrix}
-$$
-
-Since the random
-slope applies uniformly to all time points, $Z = t(-2,\, -1,
-\, 1)'$ for the random effect $b_i$. We note that the
-change scores at times $-2t$ and $-t$ relative to baseline
-at $0$ yield $c_{i,-2} = Y_{i,-2} - Y_{i,0}$ and
+post-randomization slopes. The random slope applies uniformly
+to all time points. The change scores at times $-2t$ and $-t$
+are $c_{i,-2} = Y_{i,-2} - Y_{i,0}$ and
 $c_{i,-1} = Y_{i,-1} - Y_{i,0}$.
 
-More carefully, under model \eqref{eq:model}:
+Under model \eqref{eq:model}:
 \begin{align}
   c_{i,-2} &= -2(\delta + b_i)\,t + (w_{i,-2} - w_{i,0})
     \notag \\
@@ -599,19 +611,6 @@ with inverse
 
 Now we compute the Woodbury components. With
 $Z = t(-2,\, -1,\, 1)'$:
-\begin{equation}
-  Z'R^{-1}Z = \frac{t^2}{4a}\bigl(
-    3 \cdot 4 + 3 \cdot 1 + 3 \cdot 1
-    - 2(-1)(-2)(-1) - 2(-1)(-2)(1)
-    - 2(-1)(-1)(1)\bigr)
-\end{equation}
-
-Computing directly:
-$Z'R^{-1}Z = \frac{t^2}{4a}(-2,\,-1,\,1)
-\begin{pmatrix} 3&-1&-1 \\ -1&3&-1 \\ -1&-1&3
-\end{pmatrix}
-(-2,\,-1,\,1)'$
-
 \begin{align}
   R^{-1}Z &= \frac{t}{4a}\begin{pmatrix}
     3(-2)+(-1)(-1)+(-1)(1) \\
@@ -730,11 +729,22 @@ the R code below and verify against the closed-form result.
 
 Carrying through the algebra, define $D = a + 5bt^2 =
 \sigma^2 + 5\sigma_b^2 t^2$ and write
-$X'\Sigma^{-1}X = \frac{t^2}{16aD}\,A$. The matrix $A$ has
+$X'\Sigma^{-1}X = \frac{t^2}{16aD}\,A$. Combining the two
+displays above gives
+\begin{equation}
+  A = 4a\begin{pmatrix}
+    22 & 6 & 3 \\ 6 & 6 & 3 \\ 3 & 3 & 3
+  \end{pmatrix}
+  + bt^2\begin{pmatrix}
+    48 & -48 & -24 \\ -48 & 48 & 24 \\ -24 & 24 & 24
+  \end{pmatrix}
+  \label{eq:A_r2k1}
+\end{equation}
+The matrix $A$ has
 $(3,3)$ minor $1536\,aD$ and determinant
 $9216\,aD\,(a+2bt^2)$. Hence the $(3,3)$ cofactor of
 $X'\Sigma^{-1}X$ is
-$1536aD \cdot t^4/(16aD)^2 = 6t^4/(aD)$, and its
+$1536aD \cdot t^4/(16aD)^2 = 6t^4/(aD)$. Its
 determinant is
 $9216\,aD\,(a+2bt^2)\cdot t^6/(16aD)^3$. The ratio
 gives:
@@ -749,11 +759,11 @@ gives:
 \end{equation}
 
 Unlike the Frost formula \eqref{eq:var_r0k2}, the run-in
-variance depends on $\sigma^2$ both in the numerator and
-denominator, reflecting the additional information extracted
+variance depends on $\sigma^2$ in both the numerator and the
+denominator. This reflects the additional information drawn
 from pre-randomization observations.
 
-## General formula: $J_0$ run-in observations ($J_2=0$)
+## General formula: $J_0$ run-in observations ($J_2=0$) {#sec-general-j0}
 
 We now derive the variance for arbitrary $J_0$ run-in
 observations with $J_1$ post-randomization observations and
@@ -786,8 +796,8 @@ $$
 $$
 
 The random effects design vector is
-$Z_i = (\mathbf{d}_{J_0}',\, \mathbf{d}_{J_1}')'$, i.e., the full
-vector of time distances from baseline.
+$Z_i = (\mathbf{d}_{J_0}',\, \mathbf{d}_{J_1}')'$. That is, it
+is the full vector of time distances from baseline.
 
 The residual covariance remains $R = a(\mathbf{I}_J +
 \mathbf{1}_J\mathbf{1}_J')$ with inverse given by
@@ -799,7 +809,7 @@ We proceed through the Woodbury identity. Define
 $S_{J_0} = \sum_{s=1}^{J_0} s^2 = J_0(J_0+1)(2J_0+1)/6$ and
 $S_{J_1} = \sum_{l=1}^{J_1} l^2 = J_1(J_1+1)(2J_1+1)/6$.
 
-The key intermediate quantities are:
+The main intermediate quantities are as follows.
 
 **$Z'R^{-1}Z$:** With $Z = t \cdot \mathbf{d}$ where
 $\mathbf{d} = (-J_0,\ldots,-1,1,\ldots,J_1)'$:
@@ -821,9 +831,9 @@ $$
 the general analogue of $b/\eta_J$ in \eqref{eq:eta}.
 
 **$X'R^{-1}X$:** This $3 \times 3$ matrix has elements
-computed from the block structure of $X$. Letting
+computed from the block structure of $X$. Let
 $D_{J_0} = \sum_{s=1}^{J_0} s = J_0(J_0+1)/2$ and
-$D_{J_1} = \sum_{l=1}^{J_1} l = J_1(J_1+1)/2$, and using
+$D_{J_1} = \sum_{l=1}^{J_1} l = J_1(J_1+1)/2$. Using
 $R^{-1} = \frac{1}{a}(\mathbf{I}_J -
 \frac{1}{J+1}\mathbf{1}\mathbf{1}')$, the information matrix
 summed over one treatment and one placebo participant is:
@@ -843,11 +853,11 @@ summed over one treatment and one placebo participant is:
   \label{eq:XRX_general}
 \end{equation}
 
-The factor of 2 appears on entries involving both groups,
-while $\gamma$-related entries lack this factor since
+The factor of 2 appears on entries involving both groups.
+The $\gamma$-related entries lack this factor, since
 the $\gamma$ column is zero for the placebo group. The
-positive sign on the $(\delta, \beta)$ cross-term arises
-because the run-in and post-randomization time sums have
+$(\delta, \beta)$ cross-term is positive because the run-in
+and post-randomization time sums have
 opposite signs ($\sum d_{J_0} < 0$, $\sum d_{J_1} > 0$).
 
 **Woodbury correction:** The correction is the sum of
@@ -862,52 +872,63 @@ $X'\Sigma^{-1}X = X'R^{-1}X - W$.
 
 ### Numerical implementation
 
-The variance $\Var(\hat{\gamma})$ for general $J_0$ and $J_1$
-does not admit a simple closed-form expression. The formula
+We have not found a simple closed-form expression for
+$\Var(\hat{\gamma})$ at general $J_0$ and $J_1$. The formula
 depends on $\sigma^2$ and $\sigma_b^2$ in a ratio involving
 $S_{J_0}$, $S_{J_1}$, $D_{J_0}$, $D_{J_1}$, and $J$. Moreover,
-the interaction between the Woodbury correction and the
-information matrix produces algebraically complex expressions.
+the Woodbury correction and the information matrix combine to
+give algebraically complex expressions.
 
-We therefore implement the computation via the matrix-based
-Woodbury identity in R code, which evaluates the exact
-variance for any configuration $(J_0, J_1, J_2)$. The
+We therefore implement the computation in R code through the
+matrix form of the Woodbury identity. This code evaluates the
+exact variance for any configuration $(J_0, J_1, J_2)$. The
 closed-form expressions for $J_0=0$ (\ref{eq:var_r0k2}) and
-$J_0=2$ (\ref{eq:var_r2k1}) serve as verification checkpoints.
+$J_0=2$ (\ref{eq:var_r2k1}) serve as checkpoints for
+verification. The $3 \times 3$ structure of
+(\ref{eq:XRX_general}) suggests that a symbolic $(3,3)$
+cofactor is attainable. We leave that derivation to future
+work.
 
 ### Remark: recovery of the Edland and Diggle formulae
 
-At $J_0 = 0$, the $\delta$ column of $X$ is empty and the
-information matrix reduces to a $2 \times 2$ block on
-$(\beta, \gamma)$. Carrying the Woodbury algebra through, the
-Sherman-Morrison cancellations collapse the Woodbury correction
-against the $(2,1; 1,1)$ structure of $X'R^{-1}X$. The variance
-of the treatment effect estimator for $n$ participants per arm
-then becomes
+At $J_0 = 0$ the $\delta$ column of $X$ is empty. The
+information matrix then reduces to a $2 \times 2$ block on
+$(\beta, \gamma)$. The argument is short. GLS on the change
+scores with $R = \sigma^2(\mathbf{I} + \mathbf{1}\mathbf{1}')$
+is the same as ordinary least squares on the raw outcomes
+$Y_{i0}, \ldots, Y_{iJ_1}$ with a free intercept. Hence each
+participant's slope estimate has variance
+$\sigma_b^2 + \sigma^2 / S_{xx}$. Every participant shares the
+same design, and the random slope lies along the same column.
+As a result GLS weights all participants equally, and the
+estimator of $\gamma$ is the difference of the two arm means of
+the per-participant slopes. For $m$ participants per arm
+this gives
 \begin{equation}
   \Var(\hat{\gamma})\big|_{J_0=0,J_2=0}
-  = \frac{2}{n}\!\left[\sigma_b^2 + \frac{\sigma^2}{S_{xx}}\right],
+  = \frac{2}{m}\!\left[\sigma_b^2 + \frac{\sigma^2}{S_{xx}}\right],
   \qquad
   S_{xx} = \sum_{j=0}^{J_1}(t_j - \bar t)^2,
   \label{eq:var_edland}
 \end{equation}
 
-where the baseline visit at $t_0 = 0$ enters through the
+Here the baseline visit at $t_0 = 0$ enters through the
 change-score transformation. Equation (\ref{eq:var_edland}) is
 the slope-comparison formula of @ard2011
 implemented in `longpower::edland.linear.power()`. Setting
-additionally $\sigma_b^2 = 0$ reduces $\Sigma$ to compound
-symmetry and recovers the formula of @diggle2002
+$\sigma_b^2 = 0$ in addition reduces $\Sigma$ to compound
+symmetry. It then recovers the formula of @diggle2002
 used by `longpower::diggle.linear.power()`. The Frost formula
-(\ref{eq:var_r0k2}) is in turn the $J_1 = 2$ specialization of
+(\ref{eq:var_r0k2}) is in turn the $J_1 = 2$ case of
 (\ref{eq:var_edland}), since $S_{xx} = 2t^2$ at that setting.
-The general-$(J_0, J_1, J_2)$ result derived in the next
-subsection therefore embeds both `longpower` closed-form
-routines as strict boundary cases. The efficiency gains
-quantified in Section 5 accrue entirely from the information
-contributed by $J_0 > 0$ or $J_2 > 0$.
+The general-$(J_0, J_1, J_2)$ matrix expression of the next
+subsection therefore contains both `longpower` closed-form
+routines as strict boundary cases. With $J_1$ held fixed, the
+efficiency gains quantified in Section \@ref(sec-numerical)
+come entirely from the information contributed by $J_0 > 0$
+or $J_2 > 0$.
 
-## General formula with common close ($J_2 \ge 0$)
+## General formula with common close ($J_2 \ge 0$) {#sec-common-close}
 
 We now extend to include $J_2$ common close observations after
 the treatment period. The total dimension is $J = J_0 + J_1 + J_2$.
@@ -922,30 +943,37 @@ are:
 \end{align}
 
 The treatment effect $\gamma$ enters the common close change
-scores only through the accumulated effect during the
-treatment period ($\gamma g_i \cdot J_1 \cdot t$), not through
-the slope during the common close. This means the $\gamma$
-column in the design matrix has the value $J_1 t$ for all common
-close observations in the treatment group.
+scores only through the effect accumulated during the
+treatment period ($\gamma g_i \cdot J_1 \cdot t$). It does not
+enter through the slope during the common close. As a result,
+the $\gamma$ column in the design matrix equals $J_1 t$ for all
+common close observations in the treatment group.
 
-**Carryover assumption.** This encodes an explicit modeling
-choice. The between-group offset acquired during treatment is
-held constant (frozen) through the common close phase, neither
-growing nor decaying once treatment stops. Equivalently, the
-common close slope is assumed equal between arms, so the two
-groups' trajectories run parallel after treatment ends, and the
+**Carryover assumption.** This is an explicit modeling choice.
+The between-group offset acquired during treatment is held
+constant (frozen) through the common close phase. It neither
+grows nor decays once treatment stops. Equivalently, the common
+close slope is assumed equal between arms. The two groups'
+trajectories therefore run parallel after treatment ends. The
 gap opened during the treatment period is carried forward
-unchanged. This is the same assumption distinguished from the
-delayed-start estimand in the Introduction's discussion of
-@liuseifert2015 above. It is not derived from a biological
-mechanism and should be treated as a design simplification
-rather than an empirical finding. If post-cessation trajectories
-converge (loss of treatment benefit) or diverge (continued
-divergence after cessation), the variance and power expressions
-below remain correct algebraically. However, the estimand they
-target (the end-of-common-close group difference under a frozen
-offset) would no longer match the quantity of clinical
-interest.
+unchanged. The Introduction distinguished this same assumption
+from the delayed-start estimand, in its discussion of
+@liuseifert2015 above. The assumption is not derived from a
+biological mechanism. It should be treated as a design
+simplification rather than an empirical finding. Post-cessation
+trajectories may instead converge (loss of treatment benefit) or
+diverge (continued divergence after cessation). In either case
+the mean model is wrong. The variance expressions below then
+still give the sampling variance of $\hat\gamma$. However,
+$\hat\gamma$ is no longer unbiased for the on-treatment slope
+difference. Unfortunately, the bias is not small. Section
+\@ref(sec-sensitivity) shows that an offset which decays after
+treatment stops inflates $\hat\gamma$ by tens of percent at
+the MIRIAD values. A test based on $\hat\gamma$ then does not
+have its nominal properties for the on-treatment slope
+difference. The model also uses one random slope $b_i$ for all
+three phases. Section \@ref(sec-sensitivity) relaxes that
+assumption as well.
 
 The fixed effects design matrix becomes:
 $$
@@ -974,14 +1002,14 @@ The residual covariance is still
 $R = a(\mathbf{I}_J + \mathbf{1}_J\mathbf{1}_J')$ with
 $J = J_0 + J_1 + J_2$.
 
-The Woodbury computation proceeds identically, with the only
-changes being the dimension $J$, the structure of the $X$
+The Woodbury computation proceeds in the same way. The only
+changes are the dimension $J$, the structure of the $X$
 matrix (specifically the $\gamma$ column), and the elements
 of $Z$.
 
 We implement the general computation in R below.
 
-# Power and Sample Size Formulas
+# Power and sample size formulas
 
 For a two-sided test at significance level $\alpha$ with
 power $1-\beta_{\text{pow}}$, the required number of
@@ -995,6 +1023,20 @@ where $\Var_1(\hat{\gamma})$ denotes the per-participant-pair
 variance from the formulas derived above, and $\Delta$ is the
 minimum clinically important treatment effect on the rate of
 change.
+
+Formula \eqref{eq:sample_size} treats the variance components
+as known and uses normal quantiles. In practice they are
+estimated, usually by REML, and the test uses a $t$ reference
+distribution with Kenward-Roger degrees of freedom
+[@kenward1997]. For the smaller sample sizes in our tables
+(fewer than about 50 per arm) this matters. A simple
+adjustment replaces $z_{\alpha/2}$ and $z_{1-\beta_{\text{pow}}}$
+by $t$ quantiles with $2(m - 1)$ degrees of freedom and solves
+\eqref{eq:sample_size} by iteration. In the designs of our
+tables this adds about one participant per arm. Kenward-Roger
+degrees of freedom can be smaller, and the adjustment then
+larger. We have not checked the adjusted sizes by simulation
+with estimated variance components.
 
 Equivalently, the power for a given sample size is
 \begin{equation}
@@ -1019,31 +1061,36 @@ is
 Values greater than 1 indicate that the run-in/common close
 design requires fewer participants.
 
-A practical caveat is in order here. Adding a single run-in
+We note one practical caveat. Adding a single run-in
 observation ($J_0=1$) introduces the run-in slope parameter
-$\delta$ into the model, increasing the fixed-effect dimension
-from 2 to 3. This additional parameter absorbs part of the
-information contributed by the run-in observation. Numerical
-evaluation over a wide grid of configurations ($J_1 = 2,
+$\delta$ into the model. This increases the fixed-effect
+dimension from 2 to 3. The additional parameter absorbs part of
+the information contributed by the run-in observation. We
+evaluated the variance numerically over a wide grid of
+configurations ($J_1 = 2,
 \ldots, 6$; $\sigma_b^2/\sigma^2$ from $10^{-4}$ to $10^{3}$;
-$t$ from $0.25$ to $4$) shows that $\Var(\hat\gamma)|_{J_0=1}$
-never exceeds $\Var(\hat\gamma)|_{J_0=0}$. That said, the
-improvement can be negligible: at some parameter values the
+$t$ from $0.25$ to $4$). On this grid
+$\Var(\hat\gamma)|_{J_0=1}$
+never exceeds $\Var(\hat\gamma)|_{J_0=0}$. This is a numerical
+finding on the stated grid, not a proof. That said, the
+improvement can be negligible. At some parameter values the
 information from the single run-in observation is almost
-exactly offset by the cost of estimating $\delta$. A single
-run-in observation is therefore never harmful to the precision
-of $\hat\gamma$, although the gain it provides should be
+exactly offset by the cost of estimating $\delta$. @frost2008
+(Section 4.3.2 and Table III) report the same effect. In their
+example a 4-month run-in before 12 months of treatment gives no
+material gain, while a 2-month run-in gives a small one. The
+gain from a single run-in observation should therefore be
 quantified with the formulas above before committing to a
-longer trial. This is an instance of the general design
-principle set out by @galbraith2002: the value of an
-additional measurement occasion in a longitudinal trial
-depends jointly on the variance components and on the
+longer trial. This is an instance of a general design
+principle set out by @galbraith2002. The value of an additional
+measurement occasion in a longitudinal trial depends jointly on
+two things. These are the variance components and the
 parameters the enlarged model must estimate. The number and
 placement of visits should accordingly be chosen by direct
-evaluation of the resulting precision rather than by a fixed
+evaluation of the resulting precision, rather than by a fixed
 rule.
 
-# Numerical Examples
+# Numerical examples {#sec-numerical}
 
 ```{r functions}
 library(runinpower)
@@ -1051,11 +1098,11 @@ library(runinpower)
 
 ## Verification of closed-form results
 
-We begin with a check that the closed-form expressions agree
+We begin by checking that the closed-form expressions agree
 with the matrix computation. The Frost et al. (2008) result
 corresponds to the standard design with $J_0=0$, $J_1=2$
-(two post-baseline visits at times $t$ and $2t$), which under
-the two-parameter model yields
+(two post-baseline visits at times $t$ and $2t$). Under the
+two-parameter model this design yields
 $\Var(\hat{\gamma}) = (\sigma^2 + 2\sigma_b^2 t^2)/t^2$.
 The $J_0=2$, $J_1=1$ case uses the three-parameter model.
 
@@ -1091,18 +1138,19 @@ for (rr in 0:4) {
 
 ## Validation of the general routine
 
-The closed-form checkpoints above both have $J_2 = 0$, so
-they do not exercise the common-close path. We therefore
-validate the general routine in two ways. First, we compare
-the Woodbury computation with a direct GLS evaluation, in
-which $\Sigma = R + \sigma_b^2 Z Z'$ is assembled and
-inverted without the Woodbury identity, over a grid of
-designs that includes configurations with $J_2 > 0$.
+Both closed-form checkpoints above have $J_2 = 0$. As a
+result, they do not exercise the common-close path. We
+therefore validate the general routine in two ways. First, we
+compare the Woodbury computation with a direct GLS evaluation
+over a grid of designs. The grid includes configurations with
+$J_2 > 0$. In the direct evaluation,
+$\Sigma = R + \sigma_b^2 Z Z'$ is assembled and
+inverted without the Woodbury identity.
 Second, we run a seeded Monte Carlo benchmark at
 $(J_0, J_1, J_2) = (2, 2, 2)$. Change-score vectors are
-simulated from the generative model, $\hat\gamma$ is
-computed by GLS in each replicate, and the empirical
-variance is compared with the analytic value.
+simulated from the generative model. In each replicate
+$\hat\gamma$ is computed by GLS. The empirical variance is then
+compared with the analytic value.
 
 ```{r validation, echo=TRUE}
 var_gamma_direct <- function(r, k, f, sigma2, sigma_b2,
@@ -1164,7 +1212,19 @@ cat('  Empirical  m * Var(gamma_hat):',
 cat('  Theoretical (Woodbury):       ',
     round(var_gamma_matrix(r_v, k_v, f_v, s2_v, sb2_v,
                            t_v), 4), '\n')
+mc_rel_se <- sqrt(2 / (n_sim - 1))
+cat('  Monte Carlo relative SE of the variance:',
+    sprintf('%.1f%%', 100 * mc_rel_se), '\n')
+cat('  Mean gamma_hat (true 0.3):',
+    round(mean(gamma_hat), 4), '\n')
 ```
+
+The relative Monte Carlo standard error of a variance estimated
+from `r n_sim` normal replicates is about
+`r sprintf('%.1f', 100 * mc_rel_se)`%. The empirical and
+analytic values agree within that error. We note that the
+benchmark checks only the variance, under a correctly specified
+model, at one design.
 
 ## Sample size as a function of run-in observations
 
@@ -1238,7 +1298,7 @@ knitr::kable(
 
 ## Relative efficiency surface
 
-```{r fig_efficiency, fig.cap="Relative efficiency of run-in and common close designs compared to the standard design ($J_0=0$, $J_2=0$) with the same number of post-randomization observations ($J_1=2$). Parameters: $\\sigma^2 = 1$, $\\sigma_b^2 = 1$, $t = 1$."}
+```{r fig_efficiency, fig.cap="Relative efficiency of run-in and common close designs compared to the standard design ($J_0=0$, $J_2=0$) with the same number of post-randomization observations ($J_1=2$). Each cell is one integer design; the printed value is the relative efficiency. Parameters: $\\sigma^2 = 1$, $\\sigma_b^2 = 1$, $t = 1$."}
 r_grid <- 0:6
 f_grid <- 0:4
 sigma2 <- 1.0
@@ -1254,38 +1314,96 @@ re_matrix <- outer(r_grid, f_grid, Vectorize(
   }
 ))
 
-filled.contour(
+# Integer designs: a cell heat map, not an interpolated contour.
+image(
   x = r_grid, y = f_grid, z = re_matrix,
+  col = hcl.colors(30, 'YlOrRd', rev = TRUE),
   xlab = expression(paste(
     'Number of run-in observations (', J[0], ')')),
   ylab = expression(paste(
     'Number of common close observations (', J[2], ')')),
-  main = 'Relative Efficiency',
-  color.palette = function(n)
-    hcl.colors(n, 'YlOrRd', rev = TRUE),
-  key.title = title(main = 'RE', cex.main = 0.8)
+  main = 'Relative efficiency'
 )
+text(rep(r_grid, times = length(f_grid)),
+     rep(f_grid, each = length(r_grid)),
+     sprintf('%.1f', re_matrix), cex = 0.7)
 ```
 
 ## Application: Alzheimer's disease imaging trial
 
 We use variance parameters estimated from the MIRIAD dataset
-[@frost2008]: $\sigma_b^2 = 0.9745$
-(between-subject slope variance) and a combined within-visit
-residual
+[@frost2008]. The between-subject slope variance is
+$\sigma_b^2 = 0.9745$. The combined within-visit
+residual is
 $\sigma^2 = \sigma_u^2 + \sigma_\varepsilon^2
-= 0.3338 + 0.0025 = 0.3363$, formed per Eq. \eqref{eq:resid}
-from the within-subject between-visit component
+= 0.3338 + 0.0025 = 0.3363$, formed per Eq. \eqref{eq:resid}.
+Its two parts come from Frost's Table II. They are the
+within-subject between-visit component
 ($\sigma_u^2 = 0.3338$) and the additional between-scan
-measurement error ($\sigma_\varepsilon^2 = 0.0025$) of
-Frost's Table II. We take observation interval $t = 1$ year
-and treatment effect $\Delta = 0.25$ (25% reduction in
-atrophy rate relative to placebo rate of approximately 1.0%
-brain volume loss per year). Using the combined residual, the
-conventional design reproduces Frost's reported sample sizes
-(Table III). Using only the $0.0025$ measurement-error term,
-as in earlier drafts, understates the residual by two orders
-of magnitude and yields degenerate sample sizes.
+measurement error ($\sigma_\varepsilon^2 = 0.0025$). We take an
+observation interval of $t = 1$ year and a treatment effect of
+$\Delta = 0.25$ percentage points per year. Frost's Table II
+gives a mean atrophy rate of 2.2261% per year in MIRIAD. Our
+$\Delta$ is therefore about an 11% reduction in the atrophy
+rate. Frost and colleagues used a 20% reduction
+($\Delta = 0.445$). We keep the smaller $\Delta$ because it is
+used throughout the companion papers. Relative comparisons
+between designs do not depend on $\Delta$.
+
+As a check on the parameter values and on the routine, we first
+reproduce cells of Frost's Table III at their $\Delta$. Each of
+these designs has one run-in interval and one on-treatment
+interval. The conventional designs ($J_0 = 0$, $J_1 = 1$) use
+\eqref{eq:var_edland} with $S_{xx} = t^2/2$. The run-in designs
+with equal run-in and treatment periods use the routine with
+$(J_0, J_1, J_2) = (1, 1, 0)$. The routine assumes equal
+spacing, so it cannot reproduce the unequal-period cells.
+
+```{r frost-table3}
+s2_fr <- 0.3338 + 0.0025
+sb2_fr <- 0.9745
+delta_fr <- 0.2 * 2.2261
+z2_fr <- (qnorm(0.975) + qnorm(0.90))^2
+v_conv <- function(tt) 2 * (sb2_fr + s2_fr / (tt^2 / 2))
+n_fr <- function(v) ceiling(z2_fr * v / delta_fr^2)
+frost_t3 <- data.frame(
+  design = c('No run-in, 12 months', 'No run-in, 24 months',
+             '12 months run-in, 12 months',
+             '24 months run-in, 24 months'),
+  frost = c(175, 122, 148, 48),
+  here = c(n_fr(v_conv(1)), n_fr(v_conv(2)),
+           n_fr(var_gamma_matrix(1, 1, 0, s2_fr, sb2_fr, 1)),
+           n_fr(var_gamma_matrix(1, 1, 0, s2_fr, sb2_fr, 2)))
+)
+knitr::kable(
+  frost_t3,
+  col.names = c('Design', 'Frost et al. Table III', 'This paper'),
+  caption = paste0(
+    'Reproduction of Frost et al. (2008) Table III cells ',
+    '(MIRIAD parameters, 20\\% reduction, ',
+    '$\\Delta = 0.445$, 90\\% power, two-sided 5\\% level).'),
+  booktabs = TRUE,
+  escape = FALSE
+)
+```
+
+Three of the four cells agree exactly. The 12-month run-in
+cell differs by one participant
+(`r frost_t3$here[3]` against `r frost_t3$frost[3]`). The
+reason is a small difference in model structure. In Frost's
+Eq. 17 the term $\sigma_\varepsilon^2$ attaches to each measured
+change, not to each visit. With that structure every cell of
+their Table III is reproduced exactly (our check, not shown).
+The combined residual $\sigma_u^2 + \sigma_\varepsilon^2$ is
+therefore a close approximation here, because
+$\sigma_\varepsilon^2$ is small. Using $\sigma_\varepsilon^2 =
+0.0025$ alone would give
+`r sample_size(0, 2, 0, 0.0025, 0.9745, 1, 0.25)` per group
+for the conventional design below. However, it would give only
+`r sample_size(2, 2, 0, 0.0025, 0.9745, 1, 0.25)` and
+`r sample_size(2, 2, 2, 0.0025, 0.9745, 1, 0.25)` per group for
+the $(2,2,0)$ and $(2,2,2)$ designs. Those run-in numbers are
+not credible.
 
 ```{r ad-example}
 # MIRIAD within-visit residual = between-visit (0.3338) +
@@ -1347,68 +1465,311 @@ cat('  Full     (r=2, k=2, f=2):', n_runin2_close2,
             100 * (1 - n_runin2_close2 / n_standard)))
 ```
 
+These reductions hold $J_1$ fixed. The run-in and common close
+designs are therefore longer and have more visits than the
+standard design. We turn next to comparisons at equal length.
+
+## Comparisons at equal trial length {#sec-equal-length}
+
+@frost2008 put most emphasis on comparisons of designs with the
+same length and the same number of scans. With equally spaced
+visits, a design with $J = J_0 + J_1 + J_2$ intervals has $J+1$
+visits and lasts $Jt$. Fixing $J$ therefore fixes both the
+number of visits and the calendar time. Table
+\@ref(tab:equal-length) lists designs with $J = 4$ and $J = 6$
+at the MIRIAD values. We note that the designs differ in
+on-treatment exposure. A design with a shorter treatment period
+tests the treatment over a shorter time.
+
+```{r equal-length}
+eq_designs <- expand.grid(r = 0:6, k = 2:6, f = 0:6)
+eq_designs$J <- eq_designs$r + eq_designs$k + eq_designs$f
+eq_designs <- eq_designs[
+  (eq_designs$J == 4 & eq_designs$k %in% 2:4) |
+    (eq_designs$J == 6 & eq_designs$k %in% c(2, 4, 6)), ]
+eq_designs$m <- mapply(
+  function(r, k, f) {
+    sample_size(r, k, f, sigma2_ad, sigma_b2_ad, t_ad, delta_ad)
+  },
+  eq_designs$r, eq_designs$k, eq_designs$f
+)
+eq_designs <- eq_designs[order(eq_designs$J, eq_designs$m),
+                         c('J', 'r', 'k', 'f', 'm')]
+stopifnot(nrow(eq_designs) == 15)
+m_eq <- function(r, k, f) {
+  eq_designs$m[eq_designs$r == r & eq_designs$k == k &
+                 eq_designs$f == f]
+}
+knitr::kable(
+  eq_designs,
+  col.names = c('$J$', '$J_0$', '$J_1$', '$J_2$',
+                '$m$ per group'),
+  caption = paste0(
+    'Sample size per group at equal length $J$ ',
+    '(equal number of visits and equal calendar time). ',
+    'MIRIAD parameters, $\\Delta = 0.25$, 90\\% power.'),
+  booktabs = TRUE,
+  escape = FALSE,
+  row.names = FALSE
+)
+```
+
+At equal length the augmented designs still dominate under this
+model. With $J = 4$, the conventional $(0, 4, 0)$ design needs
+`r m_eq(0, 4, 0)` per group, against `r m_eq(2, 2, 0)` for
+$(2, 2, 0)$ and `r m_eq(0, 2, 2)` for $(0, 2, 2)$. With
+$J = 6$, $(0, 6, 0)$ needs `r m_eq(0, 6, 0)` and $(2, 2, 2)$
+needs `r m_eq(2, 2, 2)`. However, the common close does most of
+the work. A design with no run-in but two common close visits
+needs fewer participants than one with two run-in visits and no
+common close. That gain rests on the two assumptions examined
+next.
+
+## Sensitivity to the model assumptions {#sec-sensitivity}
+
+The gains above rest on two assumptions. First, a single random
+slope $b_i$ is shared across the run-in, on-treatment, and
+common close phases. Second, the between-arm offset is frozen
+after treatment stops. We relax each in turn.
+
+For the first, we give each participant three random slopes,
+one per phase, each with variance $\sigma_b^2$. The run-in and
+on-treatment slopes have correlation $\rho_0$. The on-treatment
+and common close slopes have correlation $\rho_2$. A common
+close change score accumulates the on-treatment slope over the
+$J_1$ treatment intervals and the close slope thereafter. The
+routine `var_gamma_period_slopes()` computes the GLS variance
+under this covariance. At $\rho_0 = \rho_2 = 1$ it equals the
+shared-slope result.
+
+```{r rho-sensitivity}
+rho_vals <- c(1, 0.95, 0.9, 0.8, 0.5)
+n_rho <- function(r, k, f, rho0, rho2) {
+  v <- var_gamma_period_slopes(r, k, f, sigma2_ad, sigma_b2_ad,
+                               t_ad, rho0, rho2)
+  ceiling((qnorm(0.975) + qnorm(0.9))^2 * v / delta_ad^2)
+}
+rho_tab <- data.frame(
+  rho = rho_vals,
+  r220 = sapply(rho_vals, function(x) n_rho(2, 2, 0, x, 1)),
+  r222 = sapply(rho_vals, function(x) n_rho(2, 2, 2, x, 1)),
+  c022 = sapply(rho_vals, function(x) n_rho(0, 2, 2, 1, x)),
+  c222 = sapply(rho_vals, function(x) n_rho(2, 2, 2, 1, x)),
+  b222 = sapply(rho_vals, function(x) n_rho(2, 2, 2, x, x))
+)
+stopifnot(rho_tab$r220[1] == n_runin2,
+          rho_tab$b222[1] == n_runin2_close2)
+gain_lost <- function(n_rho_val) {
+  round(100 * (n_rho_val - n_runin2) / (n_standard - n_runin2))
+}
+knitr::kable(
+  rho_tab,
+  col.names = c('$\\rho$',
+                '$(2,2,0)$, $\\rho_0=\\rho$',
+                '$(2,2,2)$, $\\rho_0=\\rho$',
+                '$(0,2,2)$, $\\rho_2=\\rho$',
+                '$(2,2,2)$, $\\rho_2=\\rho$',
+                '$(2,2,2)$, $\\rho_0=\\rho_2=\\rho$'),
+  caption = paste0(
+    'Sample size per group with period-specific random ',
+    'slopes. MIRIAD parameters, $\\Delta = 0.25$, 90\\% ',
+    'power. The standard $(0,2,0)$ design needs ',
+    n_standard, '.'),
+  booktabs = TRUE,
+  escape = FALSE
+)
+```
+
+The run-in gain is sensitive to $\rho_0$. For $(2, 2, 0)$,
+$\rho_0 = 0.9$ raises the sample size from `r rho_tab$r220[1]`
+to `r rho_tab$r220[3]`. That is,
+a 10% departure from perfect correlation removes about
+`r gain_lost(rho_tab$r220[3])`% of the gain over the standard
+design. At $\rho_0 = 0.8$ the loss is about
+`r gain_lost(rho_tab$r220[4])`%. The common close gain is
+sensitive to $\rho_2$ in the same way. For $(0, 2, 2)$,
+$\rho_2 = 0.9$ raises the sample size from
+`r rho_tab$c022[1]` to `r rho_tab$c022[3]`. With both
+correlations at 0.8, the $(2, 2, 2)$ design needs
+`r rho_tab$b222[4]` per group rather than
+`r rho_tab$b222[1]`. @frost2008 (Eq. 16) make the same point
+for run-in designs. There the gain is governed by the
+correlation between the rates in the two periods. @wang2019 fit
+period-specific random slopes in their two-period model. Design
+calculations should therefore use a plausible range for these
+correlations, not the value 1 implied by the shared-slope model.
+
+For the second assumption, suppose that the offset at common
+close visit $s$ is $\gamma J_1 t \exp(-\lambda s t)$ rather than
+$\gamma J_1 t$. The routine `bias_gamma_decay()` gives the
+resulting relative bias of $\hat\gamma$, which does not depend
+on $\gamma$ or on $m$.
+
+```{r bias-decay}
+lam_vals <- c(0, 0.1, 0.25, 0.5, 1)
+bias_tab <- data.frame(
+  lambda = lam_vals,
+  c022 = sapply(lam_vals, function(l)
+    bias_gamma_decay(0, 2, 2, sigma2_ad, sigma_b2_ad, t_ad, l)),
+  c221 = sapply(lam_vals, function(l)
+    bias_gamma_decay(2, 2, 1, sigma2_ad, sigma_b2_ad, t_ad, l)),
+  c222 = sapply(lam_vals, function(l)
+    bias_gamma_decay(2, 2, 2, sigma2_ad, sigma_b2_ad, t_ad, l))
+)
+bias_show <- bias_tab
+bias_show[, -1] <- round(100 * bias_show[, -1], 1)
+knitr::kable(
+  bias_show,
+  col.names = c('$\\lambda$ (per year)', '$(0,2,2)$',
+                '$(2,2,1)$', '$(2,2,2)$'),
+  caption = paste0(
+    'Relative bias (\\%) of $\\hat\\gamma$ when the ',
+    'post-treatment offset decays at rate $\\lambda$. ',
+    'MIRIAD parameters.'),
+  booktabs = TRUE,
+  escape = FALSE
+)
+```
+
+The bias is upward. That is, a decaying offset makes the
+treatment effect on the slope look larger than it is. For
+$(2, 2, 2)$ the relative bias is
+`r round(100 * bias_tab$c222[2])`% at $\lambda = 0.1$ per year
+and `r round(100 * bias_tab$c222[4])`% at $\lambda = 0.5$. In
+other words, the efficiency gain from the common close is bought
+with a strong, untestable assumption about what happens after
+treatment stops. Under the ICH E9(R1) estimand framework, the
+common close also implies a specific estimand. Its definition
+needs care when post-treatment trajectories are uncertain.
+
+## Comparison with the full-data constrained analysis {#sec-clda}
+
+The change-score analysis is not the analysis most trials will
+run. A likelihood analysis of the raw outcomes, with a mean at
+the randomization visit common to both arms, is more usual. The
+routine `var_gamma_clda()` gives the GLS variance of
+$\hat\gamma$ for that constrained analysis. It assumes an
+independent random intercept with variance $\sigma_a^2$. Frost's
+Table II does not report $\sigma_a^2$, so we give the comparison
+on a standardized scale.
+
+```{r clda-compare}
+sa_ratio <- c(0.01, 1, 10, 100)
+clda_cfg <- list(c(0, 2, 0), c(2, 2, 0), c(2, 2, 2))
+clda_tab <- do.call(rbind, lapply(clda_cfg, function(cfg) {
+  v_cs <- var_gamma_matrix(cfg[1], cfg[2], cfg[3], 1, 1, 1)
+  v_cl <- sapply(sa_ratio, function(sa)
+    var_gamma_clda(cfg[1], cfg[2], cfg[3], 1, sa, 1, 1))
+  data.frame(design = paste0('(', paste(cfg, collapse = ','), ')'),
+             t(round(v_cl / v_cs, 3)))
+}))
+knitr::kable(
+  clda_tab,
+  col.names = c('Design', paste0('$\\sigma_a^2/\\sigma^2 = ',
+                                 sa_ratio, '$')),
+  caption = paste0(
+    'Ratio of the full-data constrained variance to the ',
+    'change-score variance of $\\hat\\gamma$ ',
+    '($\\sigma^2 = \\sigma_b^2 = t = 1$). Values below 1 ',
+    'favor the constrained analysis.'),
+  booktabs = TRUE,
+  escape = FALSE
+)
+```
+
+The constrained analysis is never less efficient. The gap
+closes as $\sigma_a^2 / \sigma^2$ grows. When the between-subject
+variance at baseline is small relative to $\sigma^2$, the gap
+is large. The sample sizes in this paper are then conservative
+for a full-data analysis. In that case the relative
+efficiencies we report compare two change-score analyses, not
+two constrained analyses.
+
 # Discussion
 
-The results presented here formalize and extend the framework
-of @frost2008 by providing explicit
-variance formulas for the treatment effect estimator under
-designs that incorporate run-in and common close observations.
-Three points warrant discussion.
+The results presented here restate and extend the framework
+of @frost2008. They give a closed form for the $(2, 1, 0)$
+design and an exact matrix expression, evaluated numerically,
+for general $(J_0, J_1, J_2)$. The new element is the common
+close phase. Four points warrant discussion.
 
 **When run-in observations are most beneficial.** The
 efficiency gain from run-in observations depends on the ratio
-$\sigma_b^2 t^2 / \sigma^2$. When between-subject slope
-variability is large relative to residual variance, as in
-neuroimaging outcomes, even one or two run-in observations
-yield substantial sample size reductions. On the other hand,
-for cognitive outcomes, where this ratio is typically less
-favorable, the gains are more modest, and the cost of extended
-study duration must be weighed against the sample size
-reduction.
+$\sigma_b^2 t^2 / \sigma^2$. In neuroimaging outcomes,
+between-subject slope variability is large relative to residual
+variance. There, even one or two run-in observations yield
+substantial sample size reductions. On the other hand, this
+ratio is typically less favorable for cognitive outcomes. The
+gains there are more modest. The cost of a longer study must
+then be weighed against the sample size reduction.
 
-**Common close as a low-cost efficiency gain.** The common
-close phase provides information about individual trajectories
-without requiring participants to remain on treatment. Since
-treatment has ceased, both groups contribute to estimation of
-the underlying slope variability, which effectively tightens
-the precision of the treatment effect estimator. As with
-run-in observations, the marginal benefit of each additional
-common close observation diminishes. Nevertheless, the first
-one or two common close visits typically provide meaningful
-sample size reductions, particularly when $\sigma_b^2 t^2 /
-\sigma^2$ is large.
+**Common close: a conditional efficiency gain.** The common
+close phase gives information about individual trajectories
+without keeping participants on treatment. Both groups
+contribute visits that sharpen the estimate of each
+participant's slope $b_i$. In effect, this tightens the
+precision of the treatment effect estimator. As with run-in
+observations, the marginal benefit of each additional common
+close observation diminishes. Under the model, the first one or
+two common close visits give large sample size reductions,
+particularly when $\sigma_b^2 t^2 / \sigma^2$ is large.
+However, the gain is conditional. It requires that the slope
+after treatment stops be the same as the slope on treatment,
+and that the between-arm offset stay frozen. Section
+\@ref(sec-sensitivity) shows that departures from either
+assumption reduce the gain or bias $\hat\gamma$ upward. The
+loss grows quickly as the period-specific slope correlations
+fall below 0.9. Neither assumption can be checked at the design
+stage.
+
+**Comparisons at equal length.** The headline reductions hold
+the number of on-treatment visits fixed. At equal length and
+equal number of visits (Section \@ref(sec-equal-length)) the
+augmented designs still need fewer participants under this
+model. However, they treat participants for a shorter time.
 
 **Relationship to the two-period model.** The formulas
-derived here are consistent with the two-period linear mixed
+derived here are related to the two-period linear mixed
 effects model of @wang2019. Their Scenario 1
 (common slope across periods) corresponds to setting
-$\delta = \beta$ in our model, while their Scenario 2
-(different slopes) corresponds to the general case. The
-advantage of our formulation lies in the explicit separation
-of run-in, treatment, and common close phases, which enables
-direct optimization of the number of observations in each
-phase.
+$\delta = \beta$ in our model. Their Scenario 2
+(different slopes) allows period-specific random slopes. Our
+shared-slope model does not. Scenario 2 is closer to the
+period-specific extension of Section \@ref(sec-sensitivity).
+The advantage of our formulation is its explicit separation of
+the run-in, treatment, and common close phases. This allows
+direct comparison of the number of observations in each phase.
 
 **Limitations.** The derivations assume equally spaced
-observations, linear trajectories, and a random intercept
-plus random slope covariance structure. Extensions to unequal
-spacing, nonlinear progression, and more complex random
-effects structures (e.g., random intercept-slope correlation)
-are possible within the same Woodbury identity framework, but
-they yield more complex expressions that may not admit simple
-closed forms. The general $(J_0, J_1, J_2)$ result, and the
-$J_0 = 2$ case, are established via the package's numerical
-Woodbury routine, validated against a direct GLS computation
-and a Monte Carlo benchmark, rather than via an independent
-symbolic derivation. The Mathematica symbolic trail in this
-repository (`analysis/scripts/woodbury_variance.m`) covers
-only $J_0 \in \{0, 1\}$. Extending the symbolic derivation to
-$J_0 = 2$ and the general case remains future work and is not
-required for the numerical results reported here, which do
-not depend on the symbolic route. The formulas also assume no
-dropout. In practice, the Dawson-Lagakos pattern-mixture
-approach [@frost2008] can be applied to adjust
-for anticipated attrition.
+observations and linear trajectories. They also assume a random
+intercept plus random slope covariance structure. Extensions
+are possible within the same Woodbury identity framework. These
+include unequal spacing, nonlinear progression, and more complex
+random effects structures (e.g., random intercept-slope
+correlation). However, they yield more complex expressions that
+may not admit simple closed forms. The general
+$(J_0, J_1, J_2)$ result, and the
+$J_0 = 2$ case, are established through the package's numerical
+Woodbury routine. That routine is validated against a direct GLS
+computation and a Monte Carlo benchmark. It is not checked by an
+independent symbolic derivation. The Mathematica symbolic trail
+in this repository (`analysis/scripts/woodbury_variance.m`)
+covers only $J_0 \in \{0, 1\}$. Extending the symbolic
+derivation to $J_0 = 2$ and the general case remains future
+work. It is not required for the numerical results reported
+here, which do not depend on the symbolic route. The variances
+are for the change-score analysis, which is less efficient
+than a full-data constrained analysis unless $\sigma_a^2$ is
+large (Section \@ref(sec-clda)). The sensitivity analyses of
+Section \@ref(sec-sensitivity) cover period-specific slopes and
+a decaying offset. They do not cover other forms of
+misspecification, such as nonlinear progression or a purely
+symptomatic effect. Unfortunately,
+the formulas also assume no dropout. Run-in designs lose
+participants before randomization, and long common close
+phases lose more after treatment. In practice, the
+Dawson-Lagakos pattern-mixture approach [@frost2008] can be
+applied to adjust for anticipated attrition.
 
 # Conflict of interest
 
@@ -1420,49 +1781,59 @@ This work received no specific funding.
 
 # Data availability statement
 
-The `runinpower` R package, the four companion manuscripts
-of this compendium, the Mathematica symbolic-derivation scripts,
-and the shared bibliography are openly available in the
-project repository at
+The `runinpower` R package and the four companion manuscripts
+of this compendium are openly available in the project
+repository. The same holds for the Mathematica
+symbolic-derivation scripts and the shared bibliography. The
+repository is at
 [https://github.com/rgt47/runinpower](https://github.com/rgt47/runinpower).
 We list the specific paths in the Reproducibility section
 below.
 
 # Reproducibility
 
-This manuscript was rendered with R 4.4.x. Principal packages
-used are the in-package `runinpower` source (nine source
+This manuscript was rendered with R 4.4.x. The principal
+packages are the in-package `runinpower` source and `tinytest`
+(testing harness). The `runinpower` source has ten source
 files: allocation, ancova, averaged, covariance,
-covariance-ar1, design, power, replicated, variance),
-`tinytest` (testing harness), and `rmarkdown` plus
-`bookdown` for the manuscript build. Mathematica symbolic
-derivations are at `analysis/scripts/`
+covariance-ar1, design, power, replicated, sensitivity,
+variance. The sensitivity routines used in Sections
+\@ref(sec-sensitivity) and \@ref(sec-clda)
+(`var_gamma_period_slopes()`, `bias_gamma_decay()`,
+`var_gamma_clda()`) are in `R/sensitivity.R`. They are tested
+in `inst/tinytest/test_sensitivity.R`. The tests include an
+analytic limit check, values from an independent
+implementation, and a seeded Monte Carlo check of the bias. The
+manuscript build uses `rmarkdown` plus `bookdown`. Mathematica
+symbolic derivations are at `analysis/scripts/`
 (`woodbury_variance.m`). This file covers exactly the
 $J_0 = 0$ (no run-in) and $J_0 = 1$ (one run-in observation)
-cases; it does not extend to $J_0 = 2$ or the general
+cases. It does not extend to $J_0 = 2$ or to the general
 $(J_0, J_1, J_2)$ case reported in this manuscript's General
-Formula sections. Those results are established instead via
-the package's numerical Woodbury routine
-(`var_gamma_matrix()`, see `R/variance.R`) and validated
-against a direct GLS computation and a Monte Carlo benchmark
-in the Numerical Examples section below, not via an
-independent hand (symbolic) derivation beyond $J_0 = 1$. A
-symbolic derivation trail for $J_0 = 2$ and the general case
-does not currently exist in this repository; see the
-Limitations paragraph below.
+Formula sections. Those results are established instead
+through the package's numerical Woodbury routine
+(`var_gamma_matrix()`, see `R/variance.R`). The routine is
+validated against a direct GLS computation and a Monte Carlo
+benchmark in the Numerical Examples section above. It is not
+validated by an independent hand (symbolic) derivation beyond
+$J_0 = 1$. A symbolic derivation trail for $J_0 = 2$ and the
+general case does not currently exist in this repository. See
+the Limitations paragraph above.
 
 **Random-number generator.** The variance formulas are
-deterministic given fixed input parameters, so no RNG is
-exercised in their evaluation. The validation chunk in the
-Numerical Examples section first compares the Woodbury
-routine with a direct GLS computation, in which $\Sigma$ is
-assembled and inverted without the Woodbury identity, over
-a grid of designs that includes common-close configurations
-($J_2 > 0$). It then runs a Monte Carlo benchmark at
-$(J_0, J_1, J_2) = (2, 2, 2)$ with 2000 replicates of
-$m = 200$ participants per group, setting
-`set.seed(20260418)` at its entry point and comparing the
+deterministic given fixed input parameters. No RNG is therefore
+used in their evaluation. The validation chunk in the Numerical
+Examples section first compares the Woodbury routine with a
+direct GLS computation. In that computation, $\Sigma$ is
+assembled and inverted without the Woodbury identity. The
+comparison covers a grid of designs that includes common-close
+configurations ($J_2 > 0$). The chunk then runs a Monte Carlo
+benchmark at $(J_0, J_1, J_2) = (2, 2, 2)$. It uses 2000
+replicates of $m = 200$ participants per group. It sets
+`set.seed(20260418)` at its entry point and compares the
 empirical variance of $\hat\gamma$ with the analytic value.
+The Monte Carlo check in `inst/tinytest/test_sensitivity.R`
+sets `set.seed(20261118)`.
 
 **Data and code availability.** The R package source is at
 `R/`. Mathematica scripts are at `analysis/scripts/`. The

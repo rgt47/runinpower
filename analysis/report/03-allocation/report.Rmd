@@ -6,48 +6,45 @@ title: |
 author: "Ronald G. Thomas, Ph.D.\\thanks{Wertheim School of Public Health, UCSD; ORCID: 0000-0003-1686-4965}"
 date: '`r format(Sys.Date(), "%B %d, %Y")`'
 abstract: |
-  **Background.** Trial designers who plan a longitudinal
-  study with a fixed total observation budget face an
-  allocation question. How should observations be distributed
-  across run-in ($J_0$), treatment ($J_1$), and common close
-  ($J_2$) phases to minimize the variance of the
-  treatment-effect estimator? Existing guidance is heuristic,
-  and the optimum has not been characterized for the
-  three-phase run-in setting.
-  **Methods.** We formulate the allocation question as a
-  discrete optimization problem over the Woodbury-based
-  variance formula derived in Paper 1 of this compendium. We
-  solve it by exhaustive enumeration of all feasible phase
-  splits. We describe the behavior of the optimum as a
-  function of the signal-to-noise ratio $\sigma_b / \sigma$.
-  Extensions cover replicated endpoint observations (closely
-  spaced measurements at the end of treatment that average
-  out measurement error on the final assessment, analogous to
-  run-in averaging applied at the post-treatment end), and
-  pattern-mixture handling of monotone dropout following the
-  Frost-Kenward-Fox (2008) framework.
-  **Results.** We find that under a fixed total budget, the
-  optimal design places zero observations in the run-in phase
-  in every configuration examined. The budget instead splits
-  between the treatment and common close phases. This finding
-  reconciles with the run-in efficiency gains of Paper 1. That
-  is, run-in observations help when they are additional visits
-  appended to a fixed treatment phase. However, when visits
-  are fungible, the run-in phase is never chosen, because it
-  introduces the pre-randomization slope parameter without
-  contributing to the treatment contrast. The common close
-  phase enters the optimal design once $\sigma_b / \sigma$
-  exceeds a budget-dependent crossover, which falls from 0.81
-  at $J=3$ to 0.30 at $J=8$. At high ratios, roughly half the
-  budget goes to the common close. Replicating the final
-  endpoint reduces the treatment-effect variance by up to 31\%
-  at $\sigma_b / \sigma = 0.5$ (five replicates), but by at
-  most 5\% at $\sigma_b / \sigma = 2$.
-  **Conclusions.** These numerical allocation results give
-  trial designers a simple decision procedure driven by the
-  signal-to-noise ratio and the visit budget. The procedure
-  extends to replicated-endpoint and dropout-adjusted designs
-  within the same variance framework.
+  **Background.** Trial designers often face a fixed budget
+  of visits. How should the visits be split across run-in
+  ($J_0$), treatment ($J_1$), and common close ($J_2$)
+  phases to minimize the variance of the treatment-effect
+  estimator?
+  **Methods.** The objective is the Woodbury-based variance
+  formula of Paper 1 in this compendium. All feasible phase
+  splits are enumerated. Results are given as a function of
+  the slope-to-residual ratio $\sigma_b / \sigma$. The
+  model gives run-in visits their own slope $\delta$. It
+  also assumes that the treatment effect is fully retained
+  after treatment stops. Both assumptions are relaxed in
+  sensitivity analyses. Extensions cover replicated
+  endpoint measurements and monotone dropout, handled by a
+  pattern-mixture method.
+  **Results.** With a free run-in slope and no dropout, the
+  optimal design has no run-in visits in any setting
+  examined. The budget is split between the treatment and
+  common close phases. This result depends on the free
+  slope. With a common slope ($\delta = \beta$), a design
+  and its mirror image, with the run-in and close counts
+  swapped, have equal variance. In the imaging example,
+  with 30\% annual dropout and no run-in losses, the
+  optimum at $J=6$ includes run-in visits. The
+  common close enters the optimum above a threshold in
+  $\sigma_b / \sigma$. The threshold falls from 0.81 at
+  $J=3$ to 0.26 at $J=8$. A decaying post-treatment offset,
+  if ignored, biases the estimate upward by 23\% to 53\% in
+  the cases examined. Five endpoint replicates reduce the
+  variance by up to 31\% at $\sigma_b / \sigma = 0.5$ and
+  about 5\% at $\sigma_b / \sigma = 2$. These upper bounds
+  treat all residual variance as measurement error. At
+  the MIRIAD imaging values the gain is negligible.
+  **Conclusions.** Under a free run-in slope, run-in visits
+  are not an efficient use of a fixed visit budget. Under a
+  common slope a run-in phase can replace a close phase. A
+  large common close phase is warranted only for an effect
+  expected to persist after treatment. The signal-to-noise
+  ratio and the visit budget then guide the split.
 output:
   bookdown::pdf_document2:
     latex_engine: xelatex
@@ -92,26 +89,28 @@ library(runinpower)
 # Introduction
 
 We begin with the relative efficiency surface in Paper 1
-(Figure 1), which shows diminishing returns from
-additional run-in observations appended to a fixed
-treatment phase. Most of the attainable variance
-reduction is recovered by the first two run-in
-observations, and the marginal value falls off quickly
-thereafter; Section 3 examines this marginal pattern,
+(Figure 1). It shows that run-in observations appended to
+a fixed treatment phase reduce the variance of the
+treatment-effect estimator. The marginal gain is not
+monotone, however. In Table \@ref(tab:marginal-value)
+below, the second run-in observation is worth more than
+the first, and the gains fall off only after that.
+Section \@ref(sec-diminishing) examines this pattern,
 including a penalty specific to a single run-in
-observation. Common close observations improve
-efficiency in a similar way, but at a rate that depends
-on the number of treatment observations $J_1$.
+observation. Common close observations also improve
+efficiency. However, their rate of improvement depends on
+the number of treatment observations $J_1$.
 
-These observations raise a design question that Paper 1
-does not address. Given operational constraints on the
-total number of visits or the total trial duration, what
-is the optimal distribution of observations across the
-three phases? That is the question we take up here.
+These observations raise a design question. Suppose there
+are operational limits on the total number of visits or
+the total trial duration. How, then, should observations
+be distributed across the three phases? Paper 1 compares
+a few designs of equal length, but it does not search for
+the best split. That is the question we take up here.
 
 @winkens2005 calculated optimal time-point positions
 for linearly divergent treatment effects under compound
-symmetry, but did not consider the run-in setting.
+symmetry. They did not consider the run-in setting.
 @yi2002 derived sample sizes for trends across repeated
 measurements under missing data.
 @frison1992 showed that having more than one
@@ -120,46 +119,55 @@ analyzed via ANCOVA. @overall1994 provided sample size
 formulas for repeated measurement designs.
 @galbraith2002 developed general guidelines for the
 design of clinical trials with longitudinal outcomes.
+@ma2023 posed a closely related allocation question for
+pre-post designs analyzed by ANCOVA of the pre-treatment
+and follow-up means. Given the total number of visits,
+they derived the optimal number of pre-treatment
+measurements. They report that repeating the follow-up
+measurements is in general more advantageous than
+repeating the pre-treatment ones. Their outcome is a
+level rather than a slope, however, and their design has
+no run-in slope and no common close.
 
 We note that the question posed here is a
-design-optimization problem and belongs to a
-well-developed tradition. The general
-theory of optimum experimental design, in which a design
-is chosen to optimize a functional of the Fisher
-information matrix, is set out by @atkinson1992 and
-@fedorov1997. @mentre1997 extended the theory to
+design-optimization problem with a long tradition. In
+the general theory of optimum experimental design, a
+design is chosen to optimize a functional of the Fisher
+information matrix. @atkinson1992 and @fedorov1997 set
+out this theory. @mentre1997 extended it to
 random-effects regression models, the model class used
-here, giving an algorithm that maximizes the determinant
-of the population information matrix. Closest in setting
-is @tekle2008, who constructed D-optimal cohort designs
-for linear mixed-effects models with a cost function for
-repeated measurements, and found that concentrating
-measurements at optimally chosen time points in a single
-cohort is efficient. Three features distinguish the
-present problem from that literature. First, the design
-space is not a set of time points to be placed freely
-but a partition of a fixed count of equally spaced
-visits into three phases with a prescribed ordering.
-Second, the run-in phase introduces its own nuisance
-parameter, the pre-randomization slope $\delta$, so
-enlarging that phase both adds information and consumes
-a degree of freedom; the optimal-design literature
-usually holds the parameter vector fixed as the design
-varies. Third, the criterion here is the variance of a
-single scalar contrast, a $c$-optimality criterion,
-rather than the D-optimality that most of this
-literature adopts. The results below are accordingly
-numerical rather than an application of the general
+here. They gave an algorithm that maximizes the
+determinant of the population information matrix.
+Closest in setting is @tekle2008. They constructed
+D-optimal cohort designs for linear mixed-effects models
+with a cost function for repeated measurements. They
+found that concentrating measurements at optimally chosen
+time points in a single cohort is efficient.
+
+Three features set the present problem apart from that
+literature. First, the design space is a partition of a
+fixed count of equally spaced visits into three phases
+with a set order. It is not a set of time points to be
+placed freely. Second, the run-in phase brings its own
+nuisance parameter, the pre-randomization slope $\delta$.
+Enlarging that phase therefore adds information but also
+uses up a degree of freedom. The optimal-design
+literature usually holds the parameter vector fixed as
+the design varies. Third, the criterion here is the
+variance of a single scalar contrast, a $c$-optimality
+criterion. Most of this literature adopts D-optimality
+instead. For these reasons the results below are
+numerical. They are not an application of the general
 equivalence theory.
 
 The slopepower command [@nash2021] and the longpower
 R package [@iddi2022] implement power calculations
-for slope-comparison trials but do not optimize the
+for slope-comparison trials. Neither optimizes the
 allocation of observations across phases.
 
 # Problem formulation
 
-## Fixed total visits
+## Fixed total visits {#sec-formulation}
 
 Given $J$ total observations (excluding baseline),
 choose $(J_0^*, J_1^*, J_2^*)$ to minimize
@@ -167,23 +175,54 @@ $\Var_1(\hat\gamma)$ subject to $J_0 + J_1 + J_2 = J$,
 $J_0 \ge 0$, $J_1 \ge 1$, $J_2 \ge 0$.
 
 The objective function is
-$V(J_0, J_1, J_2) = [(X'\Sigma^{-1}X)^{-1}]_{\gamma\gamma}$
-computed via the Woodbury identity from Paper 1.
+$V(J_0, J_1, J_2) = [(X'\Sigma^{-1}X)^{-1}]_{\gamma\gamma}$.
+This is the per-pair variance $\Var_1(\hat\gamma)$. That
+is, it is the variance of $\hat\gamma$ from one treated
+and one placebo participant. With $m$ participants per
+group the variance is $V/m$. We compute $V$ with the
+Woodbury identity from Paper 1.
 
 Throughout, the phase counts $(J_0, J_1, J_2)$ correspond
 to the arguments $(r, k, f)$ of the `runinpower` package
-routines used in the code chunks and tables.
+routines. These routines are used in the code chunks and
+tables.
 
-## Fixed total duration
+With equally spaced visits, a fixed count $J$ also fixes
+the trial duration $Jt$. A fixed-duration constraint is
+therefore the same problem. We do not treat designs in
+which the observation times within a phase are free. That
+problem connects to the optimal time-point literature
+[@winkens2005], and we leave it as future work.
 
-Alternatively, fix the trial duration
-$T = (J_0 + J_1 + J_2) \cdot t$ and minimize
-$\Var_1(\hat\gamma)$ subject to
-$J_0 + J_1 + J_2 = T/t$, or more generally allow
-non-equally-spaced observations within each phase
-and minimize over the observation times as well.
+## Model assumptions that drive the results {#sec-assumptions}
 
-# Diminishing returns from run-in observations
+Two features of the model shape every result below, so we
+state them here. First, the run-in change scores have
+their own fixed slope $\delta$, separate from the
+post-randomization placebo slope $\beta$. @wang2019
+considered both choices in two-period mixed models for
+run-in data: a run-in placebo slope equal to, or
+different from, the post-randomization slope. Section
+\@ref(sec-shared-slope) reports the allocation under
+$\delta = \beta$. Second, the treatment-arm mean at a
+common close visit carries the full offset $\gamma J_1 t$
+accrued during treatment. That is, the effect is assumed
+to be disease-modifying and fully retained after
+treatment stops. Section \@ref(sec-retention) relaxes
+this assumption.
+
+We note also that the grid of settings is general. Write
+$X = t\tilde X$, where $\tilde X$ depends only on the
+allocation. The change-score covariance is
+$\Sigma = \sigma^2\{(I + \mathbf{1}\mathbf{1}') +
+(\sigma_b^2 t^2/\sigma^2)\, d d'\}$, where $d$ holds the
+visit indices. Hence $V = (\sigma^2/t^2)\,
+g(\sigma_b t/\sigma)$ for a function $g$ of the
+allocation alone. The optimal allocation therefore depends
+only on $\sigma_b t / \sigma$, and the results below use
+$\sigma = t = 1$ without loss of generality.
+
+# Diminishing returns from run-in observations {#sec-diminishing}
 
 ## Marginal value of the $J_0$-th run-in observation
 
@@ -219,22 +258,21 @@ knitr::kable(
 )
 ```
 
-## The $J_0=1$ anomaly
+## The $J_0=1$ anomaly {#sec-anomaly}
 
-A non-monotonicity is visible in the table: we see that
+The table shows a non-monotonicity. We see that
 $\Delta V_1 < \Delta V_2$ at the displayed parameter
 setting ($\sigma_b / \sigma = 1$). That is, the first
 run-in observation is less valuable than the second.
-This occurs because adding a single run-in observation
-forces the model from 2 parameters ($\beta, \gamma$) to
-3 parameters ($\delta, \beta, \gamma$), consuming a
-degree of freedom. The second run-in observation does
-not increase the parameter count and so provides pure
-information gain. The reversal is not universal,
-however. A numerical scan (Table
-\@ref(tab:anomaly-boundary)) shows that, for $J_1 = 2$,
-$J_2 = 0$, and $\sigma = t = 1$, the inequality
-$\Delta V_1 < \Delta V_2$ holds only for
+The reason is that a single run-in observation moves the
+model from 2 parameters ($\beta, \gamma$) to 3 parameters
+($\delta, \beta, \gamma$). This uses up a degree of
+freedom. The second run-in observation does not increase
+the parameter count. It therefore provides pure
+information gain. However, the reversal is not universal.
+We ran a numerical scan with $J_1 = 2$, $J_2 = 0$, and
+$\sigma = t = 1$ (Table \@ref(tab:anomaly-boundary)).
+In that scan, $\Delta V_1 < \Delta V_2$ holds only for
 $\sigma_b / \sigma$ in an intermediate band, roughly
 $(0.53, 1.51)$. At lower and higher ratios the first
 run-in observation is the more valuable one.
@@ -284,37 +322,58 @@ knitr::kable(
 )
 ```
 
-This effect is loosely analogous to @frison1992's
-finding that a single pre-treatment measurement used as
-an ANCOVA covariate can reduce power when the pre-post
-correlation is low. The practical implication is
-regime-specific: **within the intermediate
-signal-to-noise band of Table
+We know of no direct counterpart of this effect in the
+summary-statistic results of @frison1992. In their
+setting, ANCOVA on the pre-treatment mean is superior to
+an analysis of post-treatment means or of mean changes.
+An extra baseline there does not cost a parameter. The
+practical implication here depends on the regime. Within the
+intermediate signal-to-noise band of Table
 \@ref(tab:anomaly-boundary), a trial designer who adds
-run-in observations should plan at least two, not one.**
+run-in observations should plan at least two of them.
 Outside that band, the first run-in observation carries
-the larger marginal value, and no special caution
-applies.
+the larger marginal value. No special caution applies
+there.
 
-## Correlation structure governs diminishing returns
+## Correlation between run-in and treatment change scores
 
-The correlation between the $J_0$-th run-in change
-score and the treatment-period change scores
-determines the information gain. Under compound
-symmetry:
+How does a run-in change score relate to the
+treatment-period change scores? Write
+$C_j = b_i t_j + e_j - e_0$ for the random part of the
+change score at visit $j$, with $t_j = jt$. Then
 \begin{equation}
-  \Corr(C_{-J_0}, C_l) = \frac{\sigma_b^2 t^2}
-    {2\sigma^2 + \sigma_b^2 t^2}
+  \Var(C_j) = 2\sigma^2 + \sigma_b^2 t_j^2, \qquad
+  \Cov(C_j, C_l) = \sigma^2 + \sigma_b^2 t_j t_l
+  \quad (j \ne l).
 \end{equation}
+For the earliest run-in visit, $j = -J_0$, and a
+treatment visit $l \ge 1$, the covariance is
+$\sigma^2 - \sigma_b^2 J_0 l t^2$. The correlation is
+therefore not constant in $J_0$.
 
-which is constant in $J_0$. We note that the diminishing
-returns for $J_0 \ge 2$ arise from the information
-matrix structure, not from declining correlation. Under
-AR(1) [@winkens2007], on the other hand, the correlation
-does decline with temporal distance, producing faster
-diminishing returns from distant run-in observations.
+```{r corr-check, include=FALSE}
+corr_runin <- sapply(1:3, function(r0) {
+  des <- build_design(r0, 1, 0, 1)
+  S <- build_R_matrix(des$p, 1) + des$Z %*% t(des$Z)
+  cov2cor(S)[1, des$p]
+})
+```
 
-# Optimal allocation for fixed $J$
+At $\sigma = \sigma_b = t = 1$ and $l = 1$ it is
+`r sprintf('%.3f', corr_runin[1])`,
+`r sprintf('%.3f', corr_runin[2])` and
+`r sprintf('%.3f', corr_runin[3])` for $J_0 = 1, 2, 3$.
+That is, the shared baseline error pushes the correlation
+up, and the random slope pushes it down. The downward pull
+grows with the distance of the run-in visit from the
+treatment visits. A distant run-in visit thus informs
+$b_i$ through its long lever arm, with a negative
+correlation. We have not decomposed the diminishing
+returns of Table \@ref(tab:marginal-value) further. Paper
+2 treats serial (AR(1)) residual correlation
+[@winkens2007].
+
+# Optimal allocation for fixed $J$ {#sec-optimal}
 
 ```{r optimal-grid}
 p_values <- 3:8
@@ -360,183 +419,474 @@ knitr::kable(
 )
 ```
 
-The dominant feature of Table \@ref(tab:optimal-grid) is
-that the optimal run-in count is zero in every cell. That
-is, across all budgets $J = 3, \ldots, 8$ and all four
+The main feature of Table \@ref(tab:optimal-grid) is
+that the optimal run-in count is zero in every cell. This
+holds across all budgets $J = 3, \ldots, 8$ and all four
 signal-to-noise settings, including the Alzheimer's
-neuroimaging regime, the optimizer splits the budget
-between the treatment and common close phases and never
-assigns a visit to the run-in phase. The mechanism is a
-degree-of-freedom cost. Any positive run-in count forces
-the model to estimate the pre-randomization slope
-$\delta$ in addition to $(\beta, \gamma)$, and run-in
-observations inform the treatment contrast only
-indirectly, through the random slope. A visit placed in
-the treatment or common close phase buys the same slope
-information without the extra parameter. This finding
-does not contradict the efficiency gains of Paper 1.
-There, run-in observations are additional visits appended
-to a design whose treatment phase is held fixed, and the
-comparison is against the shorter design without them.
-Here, visits are fungible under a fixed total budget, and
-a run-in visit always has a better use elsewhere. The two
-framings answer different design questions, and that
-distinction is the central practical message of this
-paper.
+neuroimaging regime. In each case the optimizer splits
+the budget between the treatment and common close phases.
+The mechanism is a parameter cost. With a free run-in
+slope, any positive run-in count forces the model to
+estimate $\delta$ in addition to $(\beta, \gamma)$.
+Run-in observations then inform the treatment contrast
+only indirectly, through the random slope. A visit placed
+in the treatment or common close phase buys slope
+information without the extra parameter. We stress that
+this result rests on the free $\delta$ and on the absence
+of dropout. Sections \@ref(sec-shared-slope) and
+\@ref(sec-dropout) show that it changes when either
+assumption is dropped.
 
-# When is the common close phase beneficial?
+This finding does not contradict the efficiency gains of
+Paper 1. There, run-in observations are additional visits
+appended to a design whose treatment phase is held
+fixed. The comparison is against the shorter design
+without them. Here, visits are fungible under a fixed
+total budget. With a free $\delta$, a run-in visit then
+has a better use elsewhere in every cell examined. The
+two framings answer different design questions.
 
-The common close phase contributes information about
-the random slope $b_i$ without contributing to the
-treatment comparison directly. When a common close
-observation is added to an otherwise fixed design, it
-reduced $\Var(\hat\gamma)$ in every configuration we
-examined ($J_1 = 1, \ldots, 4$ with two run-in
-observations, and $\sigma_b/\sigma$ down to $10^{-3}$).
-That is, a free observation is always at least weakly
-helpful. The design-relevant question is therefore not
-whether the common close helps in isolation, but whether
-a visit taken from a fixed budget is better spent on the
-common close than on the treatment phase. We quantify
-that trade-off next.
+## Role of the free run-in slope {#sec-shared-slope}
 
-```{r common-close-crossover}
-a <- 1.0
-tt <- 1.0
-J_values <- 3:8
-
-crossover <- sapply(J_values, function(J) {
-  gap <- function(ratio) {
-    b <- ratio^2 * a
-    var_gamma_matrix(0, J - 1, 1, a, b, tt) -
-      var_gamma_matrix(0, J, 0, a, b, tt)
+```{r shared-slope}
+shared_table <- do.call(rbind, lapply(p_values, function(p) {
+  row <- data.frame(p = p)
+  for (nm in names(params)) {
+    pp <- params[[nm]]
+    opt <- optimal_allocation(p, pp$sigma2, pp$sigma_b2, tt,
+                              var_fun = var_gamma_shared_slope)
+    ti <- opt$ties[order(opt$ties$r), ]
+    stopifnot(all(ti$r == 0 | ti$f == 0))
+    row[[nm]] <- paste(sprintf('(%d,%d,%d)', ti$r, ti$k, ti$f),
+                       collapse = ' = ')
   }
-  uniroot(gap, c(0.01, 5))$root
-})
+  row
+}))
 
-cc_cross <- data.frame(
-  J = J_values,
-  ratio = round(crossover, 3)
-)
+# The free-delta optimum should be one member of each tied
+# pair, since delta = beta changes nothing when J0 = 0.
+free_in_ties <- all(sapply(p_values, function(p) {
+  all(sapply(names(params), function(nm) {
+    pp <- params[[nm]]
+    fr <- optimal_allocation(p, pp$sigma2, pp$sigma_b2, tt)
+    sh <- optimal_allocation(p, pp$sigma2, pp$sigma_b2, tt,
+                             var_fun = var_gamma_shared_slope)
+    any(sh$ties$r == fr$r & sh$ties$k == fr$k &
+          sh$ties$f == fr$f)
+  }))
+}))
+
+mirror_grid <- expand.grid(r = 0:4, k = 1:4, f = 0:4,
+                           sb2 = c(0.1, 1, 5))
+mirror_grid <- mirror_grid[mirror_grid$r + mirror_grid$k +
+                             mirror_grid$f >= 2, ]
+mirror_gap <- max(mapply(function(r, k, f, sb2) {
+  a <- var_gamma_shared_slope(r, k, f, 1, sb2, 1)
+  b <- var_gamma_shared_slope(f, k, r, 1, sb2, 1)
+  abs(a - b) / a
+}, mirror_grid$r, mirror_grid$k, mirror_grid$f,
+mirror_grid$sb2))
+stopifnot(mirror_gap < 1e-10)
 
 knitr::kable(
-  cc_cross,
-  col.names = c('$J$',
-    'Crossover $\\sigma_b/\\sigma$'),
+  shared_table,
+  col.names = c('$J$', params$low$label, params$med$label,
+                params$high$label, params$ad$label),
   caption = paste0(
-    'Signal-to-noise ratio above which reallocating ',
-    'the last budgeted visit from the treatment phase ',
-    'to the common close, $(0, J-1, 1)$ versus ',
-    '$(0, J, 0)$, reduces $\\Var(\\hat\\gamma)$.'),
+    'Optimal allocations with a common run-in and ',
+    'placebo slope ($\\delta = \\beta$). Each cell lists ',
+    'all allocations tied at the minimum.'),
   booktabs = TRUE,
   escape = FALSE,
   row.names = FALSE
 )
 ```
 
-## Crossover as a function of the budget $J$
+The zero-run-in result rests on the free run-in slope.
+Table \@ref(tab:shared-slope) repeats the enumeration with
+$\delta = \beta$ (`var_gamma_shared_slope()`). The run-in
+rows then load on $\beta$, and every design has two fixed
+effects. The result changes in a simple way. We checked
+`r nrow(mirror_grid) / 3` designs, each at three
+signal-to-noise ratios. In each case, $(J_0, J_1, J_2)$
+and its mirror
+$(J_2, J_1, J_0)$ gave the same variance (largest
+relative difference `r format(signif(mirror_gap, 1))`).
+Every optimum with a common close therefore has a tied
+mirror twin with a run-in phase of the same length. That
+is, a whole close phase can be moved before
+randomization, and the optimal treatment count $J_1^*$ is
+unchanged. Single visits are not interchangeable, however.
+No design with visits in both phases reaches the minimum
+in Table \@ref(tab:shared-slope). The free-$\delta$
+optimum of Table \@ref(tab:optimal-grid) is one member of
+the tied set in
+`r if (free_in_ties) 'every' else 'not every'` cell.
 
-Table \@ref(tab:common-close-crossover) shows the
-crossover ratio at which the reallocation of a single
-budgeted visit from the treatment phase to the common
-close becomes favorable. The crossover falls
+Which model applies is a substantive question. Regression
+to the mean after screening, practice effects on
+cognitive tests, and selection at an entry threshold all
+argue for a free $\delta$. A stable course of disease
+before and after randomization argues for
+$\delta = \beta$. Under $\delta = \beta$ the choice
+between run-in and common close visits must rest on other
+grounds. Run-in visits delay randomization. Common close
+visits, on the other hand, depend on the retention
+assumption examined in Section \@ref(sec-retention).
+
+## Serial correlation
+
+```{r ar1-allocation}
+ar1_rho <- c(0.2, 0.5, 0.8)
+ar1_cells <- expand.grid(p = p_values,
+                         nm = c('low', 'med', 'high'),
+                         rho = ar1_rho,
+                         stringsAsFactors = FALSE)
+ar1_cells$r <- NA
+ar1_cells$same <- NA
+for (i in seq_len(nrow(ar1_cells))) {
+  pp <- params[[ar1_cells$nm[i]]]
+  o_ar <- optimal_allocation(ar1_cells$p[i], pp$sigma2,
+                             pp$sigma_b2, tt,
+                             var_fun = var_gamma_ar1,
+                             rho = ar1_cells$rho[i])
+  o_cs <- optimal_allocation(ar1_cells$p[i], pp$sigma2,
+                             pp$sigma_b2, tt)
+  ar1_cells$r[i] <- o_ar$r
+  ar1_cells$same[i] <- o_ar$k == o_cs$k && o_ar$f == o_cs$f
+}
+ar1_diff_nm <- unique(ar1_cells$nm[!ar1_cells$same])
+```
+
+Paper 2 shows that AR(1) residual errors change the
+variance itself. The direction of the change depends on
+how the AR(1) and compound-symmetry models are matched.
+Paper 2 contains no allocation analysis. We therefore
+repeated the enumeration with AR(1) errors
+(`var_gamma_ar1()`, $\sigma^2 = 1$,
+$\rho = `r paste(ar1_rho, collapse = ', ')`$) at the low,
+medium and high settings. The optimal run-in count was
+zero in `r sum(ar1_cells$r == 0)` of `r nrow(ar1_cells)`
+cells. The optimum differed from that of Table
+\@ref(tab:optimal-grid) in `r sum(!ar1_cells$same)`
+cells, all at the
+`r paste(ar1_diff_nm, collapse = ' and ')` setting.
+
+## Alzheimer's disease imaging example {#sec-ad-example}
+
+We use the MIRIAD parameters ($\sigma^2 = 0.3363$,
+$\sigma_b^2 = 0.9745$, $t = 1$ year) and rank all
+allocations of $J = 5$ observations.
+
+```{r ad-optimal}
+# MIRIAD within-visit residual = between-visit (0.3338) +
+# between-scan measurement error (0.0025); see Paper 1.
+sigma2_ad <- 0.3338 + 0.0025
+sigma_b2_ad <- 0.9745
+delta_ad <- 0.25
+
+p_ad <- 5
+configs_ad <- expand.grid(
+  r = 0:(p_ad - 1),
+  k = 1:p_ad,
+  f = 0:(p_ad - 1)
+)
+configs_ad <- configs_ad[configs_ad$r + configs_ad$k +
+                           configs_ad$f == p_ad, ]
+
+configs_ad$variance <- sapply(seq_len(nrow(configs_ad)),
+  function(i) {
+    var_gamma_matrix(
+      configs_ad$r[i], configs_ad$k[i],
+      configs_ad$f[i],
+      sigma2_ad, sigma_b2_ad, tt)
+  })
+
+configs_ad$label <- sprintf('(%d,%d,%d)',
+  configs_ad$r, configs_ad$k, configs_ad$f)
+
+configs_ad <- configs_ad[order(configs_ad$variance), ]
+
+zz_ad <- (qnorm(0.975) + qnorm(0.90))^2
+configs_ad$n <- ceiling(zz_ad * configs_ad$variance /
+                          delta_ad^2)
+
+# Frost et al. Eq. 17 attaches the 0.0025 scan error to
+# each measured change rather than to each visit.
+var_eq17 <- function(r, k, f) {
+  des <- build_design(r, k, f, tt)
+  S <- 0.3338 * (diag(des$p) + 1) + 0.0025 * diag(des$p) +
+    sigma_b2_ad * des$Z %*% t(des$Z)
+  Si <- solve(S)
+  info <- t(des$X_trt) %*% Si %*% des$X_trt +
+    t(des$X_plc) %*% Si %*% des$X_plc
+  solve(info)[des$ncol_X, des$ncol_X]
+}
+configs_ad$n17 <- ceiling(zz_ad * mapply(var_eq17,
+  configs_ad$r, configs_ad$k, configs_ad$f) / delta_ad^2)
+n17_gap <- max(abs(configs_ad$n - configs_ad$n17))
+
+knitr::kable(
+  head(configs_ad[, c('label', 'variance', 'n')], 10),
+  col.names = c('$(J_0, J_1, J_2)$',
+                '$\\Var_1(\\hat\\gamma)$',
+                '$N$ per group'),
+  caption = paste0(
+    'Top 10 allocations for $J=', p_ad,
+    '$ observations (MIRIAD parameters, ',
+    '$\\Delta=', delta_ad, '$, 90\\% power).'),
+  booktabs = TRUE,
+  escape = FALSE,
+  digits = 6,
+  row.names = FALSE
+)
+```
+
+The best design, `r configs_ad$label[1]`, needs
+`r configs_ad$n[1]` participants per group. The best
+design with a run-in phase,
+`r configs_ad$label[configs_ad$r > 0][1]`, needs
+`r configs_ad$n[configs_ad$r > 0][1]`. Paper 1 combines the
+visit-level and scan-level residual variances into one
+term. @frost2008 (Eq. 17) instead attach the scan error to
+each measured change. With their structure the sample
+sizes in this ranking change by at most `r n17_gap`
+participant per group.
+
+# When is the common close phase beneficial? {#sec-close}
+
+Under the full-retention assumption of Section
+\@ref(sec-assumptions), a common close visit observes the
+accrued treatment difference $\gamma J_1 t$ directly. It
+also adds information about the random slope $b_i$, since
+it lies far from baseline. We added one common close
+observation to an otherwise fixed design. It reduced
+$\Var(\hat\gamma)$ in every configuration we examined
+($J_1 = 1, \ldots, 4$ with two run-in observations, and
+$\sigma_b/\sigma$ down to $10^{-3}$). That is, a free
+observation is always at least weakly helpful. So the
+design question is a different one. Is a visit taken from
+a fixed budget better spent on the common close than on
+the treatment phase? We quantify that trade-off next.
+
+```{r common-close-crossover}
+a <- 1.0
+tt <- 1.0
+J_values <- 3:8
+
+swap_gap <- function(J, ratio) {
+  b <- ratio^2 * a
+  var_gamma_matrix(0, J - 1, 1, a, b, tt) -
+    var_gamma_matrix(0, J, 0, a, b, tt)
+}
+entry_gap <- function(J, ratio) {
+  b <- ratio^2 * a
+  min(sapply(1:(J - 1), function(f)
+    var_gamma_matrix(0, J - f, f, a, b, tt))) -
+    var_gamma_matrix(0, J, 0, a, b, tt)
+}
+root_of <- function(fn, J) {
+  uniroot(function(x) fn(J, x), c(0.01, 5),
+          tol = 1e-10)$root
+}
+crossover <- sapply(J_values, root_of, fn = swap_gap)
+entry <- sapply(J_values, root_of, fn = entry_gap)
+
+# The entry gap must change sign only once on the scan.
+scan_ratio <- seq(0.01, 3, by = 0.005)
+for (J in J_values) {
+  s <- sapply(scan_ratio, function(x) entry_gap(J, x)) < 0
+  stopifnot(sum(diff(s) != 0) == 1)
+}
+
+cc_cross <- data.frame(
+  J = J_values,
+  swap = round(crossover, 3),
+  entry = round(entry, 3)
+)
+j_split <- min(cc_cross$J[cc_cross$swap != cc_cross$entry])
+
+v_j7 <- sapply(0:2, function(f)
+  var_gamma_matrix(0, 7 - f, f, a, 0.1, tt))
+
+knitr::kable(
+  cc_cross,
+  col.names = c('$J$',
+    'Single-swap $\\sigma_b/\\sigma$',
+    'Entry $\\sigma_b/\\sigma$'),
+  caption = paste0(
+    'Common close thresholds. Single swap: ratio above ',
+    'which $(0, J-1, 1)$ beats $(0, J, 0)$. Entry: ratio ',
+    'above which some design with $J_2 \\ge 1$ beats ',
+    '$(0, J, 0)$.'),
+  booktabs = TRUE,
+  escape = FALSE,
+  row.names = FALSE
+)
+```
+
+## Thresholds as a function of the budget $J$
+
+Table \@ref(tab:common-close-crossover) gives two
+thresholds. The single-swap threshold is the ratio above
+which moving one visit from the treatment phase to the
+common close is favorable. The entry threshold is the
+ratio above which the best design has any common close
+visit. The two agree for $J < `r j_split`$ and separate
+from $J = `r j_split`$ onward. The reason is that the
+objective is not convex along the close direction. At
+$J = 7$ and $\sigma_b^2 = 0.1$, for example,
+$(0, 6, 1)$ is worse than $(0, 7, 0)$
+(`r sprintf('%.4f', v_j7[2])` versus
+`r sprintf('%.4f', v_j7[1])`), but $(0, 5, 2)$ is better
+(`r sprintf('%.4f', v_j7[3])`). The entry threshold falls
 monotonically with the budget, from
-$\sigma_b/\sigma \approx 0.81$ at $J = 3$ to
-$\approx 0.30$ at $J = 8$. That is, larger trials should
-commit visits to the common close at progressively lower
-signal-to-noise ratios. Above the crossover, the full
-optimizer (Table \@ref(tab:optimal-grid)) assigns an
-increasing share of the budget to the close phase. At
-$J = 8$ the optimum is an even split $(0, 4, 4)$ at every
-ratio examined from $0.6$ upward, and even at
-$\sigma_b/\sigma = 0.32$ the optimum is $(0, 5, 3)$.
-These values are numerical results from exhaustive
-enumeration; an analytical characterization of the
-crossover remains open.
+$\sigma_b/\sigma \approx `r sprintf('%.2f', entry[1])`$
+at $J = 3$ to
+$`r sprintf('%.2f', entry[length(entry)])`$ at $J = 8$.
+That is, larger trials should commit visits to the common
+close at progressively lower signal-to-noise ratios.
+Above the threshold, the full optimizer (Table
+\@ref(tab:optimal-grid)) assigns an increasing share of
+the budget to the close phase. At $J = 8$ the optimum is
+an even split $(0, 4, 4)$ at every ratio examined from
+$1.0$ upward. Even at $\sigma_b/\sigma = 0.32$ the optimum
+is $(0, 5, 3)$. These values are numerical results from
+exhaustive enumeration. An analytical characterization of
+the thresholds remains open.
 
-# Non-equally-spaced designs
+## Sensitivity to the retention assumption {#sec-retention}
 
-## General time points
+```{r retention}
+lambda_levels <- c(0, 0.2, 0.5, 1)
+ret_J <- 4:8
+ret_table <- data.frame(J = ret_J)
+for (lam in lambda_levels) {
+  ret_table[[paste0('l', lam)]] <- sapply(ret_J, function(J) {
+    o <- optimal_allocation(J, 1, 1, 1,
+                            var_fun = var_gamma_close_decay,
+                            lambda = lam)
+    sprintf('(%d,%d,%d)', o$r, o$k, o$f)
+  })
+}
+opt_cs <- lapply(ret_J, function(J) optimal_allocation(J, 1, 1, 1))
+ret_table$bias02 <- sapply(opt_cs, function(o)
+  100 * bias_gamma_decay(o$r, o$k, o$f, 1, 1, 1, 0.2))
+ret_r_zero <- all(sapply(ret_J, function(J) {
+  all(sapply(lambda_levels, function(lam) {
+    optimal_allocation(J, 1, 1, 1,
+                       var_fun = var_gamma_close_decay,
+                       lambda = lam)$r == 0
+  }))
+}))
+v_wash <- c(var_gamma_matrix(0, 2, 0, 1, 1, 1),
+            var_gamma_close_decay(0, 2, 1, 1, 1, 1, Inf))
 
-We note that the display in this section comes from a
-Mathematica notebook derivation for a *different* model
-than the one used elsewhere in this paper: a raw-outcome
-random-slope-only model with centered observation times
-($\sum t_i = 0$) and independent residuals
-$R = \sigma^2 I$, rather than the change-score model
-with shared baseline error
-$R = \sigma^2 (I + \mathbf{1}\mathbf{1}')$ that
-underlies all preceding sections. Under that raw-outcome
-model, with the normalization $\sum t_i^2 = 1$, the
-notebook gives for two time points $t_1, t_2$:
-\begin{equation}
-  \Var(\hat\gamma) = \frac{3\sigma^2}{1 - t_1 t_2}
-    + 2\sigma_b^2
-\end{equation}
-This expression has not been re-derived or numerically
-verified within the change-score framework of this
-paper, and reconciling the two formulations remains
-open.
+knitr::kable(
+  ret_table,
+  col.names = c('$J$',
+                paste0('$\\lambda = ', lambda_levels, '$'),
+                'Bias (\\%), $\\lambda = 0.2$ ignored'),
+  caption = paste0(
+    'Optimal allocation when the treatment offset decays ',
+    'as $\\exp(-\\lambda s t)$ at close visit $s$ and the ',
+    'decay is modeled ($\\sigma_b/\\sigma = 1$). Last ',
+    'column: relative bias of $\\hat\\gamma$ at the ',
+    '$\\lambda = 0$ optimum when the true $\\lambda$ is ',
+    '0.2 but the analysis assumes full retention.'),
+  booktabs = TRUE,
+  escape = FALSE,
+  digits = 1,
+  row.names = FALSE
+)
+```
 
-Within the raw-outcome model above, the expression is
-minimized when $t_1 t_2$ is minimized (most negative),
-that is, when the two time points are maximally
-separated. This is consistent with the known result that
-observations at the extremes of the follow-up period are
-optimal for slope estimation. Whether and how this
-carries over to the change-score model of the preceding
-sections has not been established here.
+The close-phase results above assume that the treatment
+offset is fully retained after treatment stops. That is
+plausible for a purely disease-modifying effect. Under a
+symptomatic or partly reversible effect, the offset
+decays. Delayed-start and randomized-withdrawal designs
+are built to tell these cases apart [@liuseifert2015].
+Suppose the offset at close visit $s$ is
+$\gamma J_1 t \exp(-\lambda s t)$. Two cases differ.
 
-**Scope.** The general $(J_0, J_1, J_2)$ optimization in
-which observation times within each phase are also free
-parameters, rather than fixed and equally spaced, is not
-addressed in this paper. It connects to the optimal
-time-point positioning literature (e.g., Winkens et al.
-2005) and we leave it as future work rather than develop
-it here.
+First, the analysis may ignore the decay. The estimator
+$\hat\gamma$ is then biased upward (Paper 1, function
+`bias_gamma_decay()`). The last column of Table
+\@ref(tab:retention) gives this bias at the optimal
+designs of Table \@ref(tab:optimal-grid) when
+$\lambda = 0.2$. It ranges from
+`r sprintf('%.0f', min(ret_table$bias02))` to
+`r sprintf('%.0f', max(ret_table$bias02))` percent. This
+is the main risk of a large common close phase.
 
-# Replicated endpoint observations
+Second, the decay rate may be known and modeled
+(`var_gamma_close_decay()`). As $\lambda$ grows, the
+optimum moves visits from the close phase back to the
+treatment phase. The optimal run-in count stays zero in
+`r if (ret_r_zero) 'every' else 'not every'` cell of
+Table \@ref(tab:retention). One feature needs comment.
+Under complete washout ($\lambda = \infty$), one close
+visit lowers the variance of $(0, 2, 0)$ from
+`r sprintf('%.2f', v_wash[1])` to
+`r sprintf('%.2f', v_wash[2])` at $\sigma_b/\sigma = 1$.
+The close visit then contrasts on- and off-treatment
+levels within each participant, as in a withdrawal
+design. This gain holds only when the washout pattern is
+known, and we do not rely on it.
+
+# Replicated endpoint observations {#sec-replication}
 
 ## Motivation
 
 The run-in mechanism averages multiple pre-randomization
-observations to reduce the contribution of measurement
-error $\sigma^2$ to the estimated baseline slope
-[@frost2008; @frison1992]. @goulet2019 showed that
+observations. This reduces the contribution of
+measurement error $\sigma^2$ to the estimated baseline
+slope [@frost2008; @frison1992]. @goulet2019 showed that
 replicated measures increase power, but with diminishing
 returns past 20-50 replications. The same logic applies
-at the end of the treatment period. If the final
+at the end of the treatment period. Suppose the final
 scheduled visit is replaced by (or augmented with) two or
-three closely spaced measurements, all under the same
-treatment condition, the measurement error on the
-endpoint assessment is reduced by averaging.
+three closely spaced measurements under the same
+treatment condition. Averaging then reduces the
+measurement error on the endpoint assessment.
 
-Concretely, if the last visit at time $J_1 t$ is
+Concretely, suppose the last visit at time $J_1 t$ is
 replicated $n_{\text{rep}}$ times over a short interval
-(days to weeks, negligible relative to $t$), the
-effective residual variance for the averaged endpoint
-becomes $\sigma^2 / n_{\text{rep}}$, while the random
-slope contribution $\sigma_b^2 t^2$ is essentially
-unchanged. Similarly, the baseline visit at $j = 0$ can
-be replicated to reduce $\sigma^2$ in the change-score
-covariance.
+(days to weeks, negligible relative to $t$). Only part
+of $\sigma^2$ averages out. Write
+$\sigma^2 = \sigma_v^2 + \sigma_m^2$. Here $\sigma_m^2$
+is measurement error, independent across replicates, and
+$\sigma_v^2$ is a visit-level deviation that replicates
+taken days apart share. The averaged endpoint then has
+residual variance $\sigma_v^2 + \sigma_m^2/n_{\text{rep}}$.
+The random slope contribution $\sigma_b^2 t^2$ is
+essentially unchanged. Similarly, the baseline visit at
+$j = 0$ can be replicated. In the MIRIAD
+parameterization, $\sigma_m^2 = 0.0025$ is the
+between-scan error and $\sigma_v^2 = 0.3338$ the
+between-visit variation (Paper 1). Most of $\sigma^2$
+would thus not average out.
 
-We note that this is distinct from the common close
-design of Section 5. Common close observations are at
-\emph{new} time points after treatment stops, providing
-information about the off-treatment slope. Replicated
-endpoints, on the other hand, are at the \emph{same} time
-point as the last treatment visit, providing only
-measurement-error reduction.
+We note that this differs from the common close design
+of Section \@ref(sec-close). Common close observations are at
+\emph{new} time points after treatment stops. They
+provide information about the off-treatment slope.
+Replicated endpoints, on the other hand, are at the
+\emph{same} time point as the last treatment visit. They
+provide only measurement-error reduction.
 
 ## Variance formula with replication
 
-The residual covariance matrix $R$ is modified so that
-the diagonal element corresponding to a replicated visit
-uses $\sigma^2 / n_{\text{rep}}$ instead of $\sigma^2$,
-and the off-diagonal elements reflecting the shared
-baseline error use $\sigma^2 / n_{\text{rep,pre}}$. The
-Woodbury computation then proceeds identically.
+We modify the residual covariance matrix $R$ in two
+places. The error variance for the replicated endpoint
+becomes $\sigma_v^2 + \sigma_m^2 / n_{\text{rep}}$. The
+shared baseline error, which enters every element, becomes
+$\sigma_v^2 + \sigma_m^2 / n_{\text{rep,pre}}$. The
+Woodbury computation then proceeds identically. Table
+\@ref(tab:replication-table) sets $\sigma_v^2 = 0$, so
+that all of $\sigma^2$ is replicable. Its values are
+therefore upper bounds on the gain.
 
 ```{r replication-table}
 a <- 1.0
@@ -576,31 +926,85 @@ knitr::kable(
   tab,
   caption = paste0(
     'Fractional variance reduction from replicating ',
-    'the final endpoint ($J_0=0$, $J_1=2$, $J_2=0$).'),
+    'the final endpoint ($J_0=0$, $J_1=2$, $J_2=0$), ',
+    'with all of $\\sigma^2$ replicable (upper bound).'),
   booktabs = TRUE,
   escape = FALSE,
   digits = 3,
   row.names = FALSE
 )
+
+red_at <- function(n_rep, ratio) {
+  rep_table$reduction[rep_table$n_rep == n_rep &
+                        rep_table$ratio == ratio]
+}
 ```
 
-The table confirms that endpoint replication is most
-beneficial when measurement error dominates
-($\sigma_b / \sigma$ small). When between-subject slope
-variability is large ($\sigma_b / \sigma > 2$), the gain
-from replication is modest, because the variance is then
-dominated by $\sigma_b^2 t^2$, which replication cannot
-reduce.
+The table shows that endpoint replication helps most
+when measurement error dominates ($\sigma_b / \sigma$
+small). With five replicates the upper bound is
+`r sprintf('%.1f', 100 * red_at(5, 0.5))` percent at
+$\sigma_b / \sigma = 0.5$ and
+`r sprintf('%.1f', 100 * red_at(5, 2))` percent at
+$\sigma_b / \sigma = 2$. The variance is then dominated
+by $\sigma_b^2 t^2$, and replication cannot reduce that
+term.
+
+```{r replicable-share}
+share_levels <- c(1, 0.5, 0.25, 0.0025 / (0.3338 + 0.0025))
+share_table <- expand.grid(share = share_levels,
+                           ratio = c(0.5, 1, 2))
+share_table$reduction <- mapply(function(sh, ratio) {
+  b <- ratio^2
+  1 - var_gamma_replicated(0, 2, 0, 1, b, 1,
+                           n_rep_post = 5,
+                           sigma2_rep = sh) /
+    var_gamma_matrix(0, 2, 0, 1, b, 1)
+}, share_table$share, share_table$ratio)
+share_wide <- reshape(share_table, idvar = 'share',
+                      timevar = 'ratio', direction = 'wide')
+share_wide$share <- sprintf('%.4f', share_wide$share)
+names(share_wide) <- c('$\\sigma_m^2 / \\sigma^2$',
+  paste0('$\\sigma_b/\\sigma=', c(0.5, 1, 2), '$'))
+
+red_miriad <- 1 - var_gamma_replicated(
+  0, 2, 0, 0.3338 + 0.0025, 0.9745, 1, n_rep_post = 5,
+  sigma2_rep = 0.0025) /
+  var_gamma_matrix(0, 2, 0, 0.3338 + 0.0025, 0.9745, 1)
+
+knitr::kable(
+  share_wide,
+  caption = paste0(
+    'Fractional variance reduction from five endpoint ',
+    'replicates by replicable share of the residual ',
+    'variance ($J_0=0$, $J_1=2$, $J_2=0$). The last row ',
+    'is the MIRIAD share.'),
+  booktabs = TRUE,
+  escape = FALSE,
+  digits = 4,
+  row.names = FALSE
+)
+```
+
+Table \@ref(tab:replicable-share) shows how the gain
+shrinks with the replicable share. It is roughly
+proportional to that share. At the MIRIAD values the
+five-replicate gain is
+`r sprintf('%.2f', 100 * red_miriad)` percent, which is
+negligible. Replicated scans would help a brain-volume
+trial only if most of the between-visit variation were
+scan-level error.
 
 ## Replication vs additional run-in observations
 
-A natural question is whether a fixed budget of
-additional measurements is better spent on run-in
-observations, at distinct time points separated by $t$,
-or on endpoint replicates, which are closely spaced and
-offer measurement-error reduction only.
+Suppose we have a fixed budget of additional
+measurements. Is it better spent on run-in observations
+or on endpoint replicates? Run-in observations sit at
+distinct time points separated by $t$. Endpoint
+replicates are closely spaced and offer only
+measurement-error reduction.
 
-```{r rep_vs_runin, fig.cap="Variance as a function of additional measurements allocated either to run-in (new time points) or endpoint replication (same time point). Baseline: $J_0=0$, $J_1=2$, $\\sigma^2=1$, $\\sigma_b^2=1$."}
+```{r rep_vs_runin, fig.cap="Variance as a function of additional measurements allocated either to run-in (new time points) or endpoint replication (same time point, all of $\\sigma^2$ replicable). Baseline: $J_0=0$, $J_1=2$, $\\sigma^2=1$, $\\sigma_b^2=1$."}
 a <- 1.0
 b <- 1.0
 tt <- 1.0
@@ -653,25 +1057,62 @@ legend('topright',
 At $\sigma_b / \sigma = 1$, the setting of the figure,
 the comparison depends on how many extra measurements
 are available. With a single extra measurement, the
-endpoint replicate is the better use (variance 2.73
-versus 2.82 for one run-in observation), because the
-lone run-in observation pays the degree-of-freedom
-penalty of Section 3. From the second extra measurement
+endpoint replicate is the better use (variance
+`r sprintf('%.2f', v_rep[1])` versus
+`r sprintf('%.2f', v_runin[1])` for one run-in
+observation). The reason is that the lone run-in
+observation pays the parameter cost of Section
+\@ref(sec-anomaly). From the second extra measurement
 onward, however, run-in observations at new time points
-win (2.16 versus 2.63 at two extras, 1.64 versus 2.57 at
-three), because they provide information about the
-individual slope $b_i$, not just measurement-error
-reduction. When $\sigma_b / \sigma < 1$, endpoint
-replication is stronger still: at $\sigma_b / \sigma =
-0.5$ it beat run-in at every budget we examined (one to
-four extra measurements), since measurement error is
-then the dominant source of variance.
+win (`r sprintf('%.2f', v_runin[2])` versus
+`r sprintf('%.2f', v_rep[2])` at two extras,
+`r sprintf('%.2f', v_runin[3])` versus
+`r sprintf('%.2f', v_rep[3])` at three). They provide
+information about the individual slope $b_i$ as well as
+measurement-error reduction.
+
+```{r extras-crossover}
+xo_ratios <- c(0.5, 0.6, 0.75, 0.9, 1, 1.5, 2)
+xo_max <- 8
+xo <- data.frame(ratio = xo_ratios)
+xo$first_runin <- sapply(xo_ratios, function(ratio) {
+  b <- ratio^2
+  e <- seq_len(xo_max)
+  vr <- sapply(e, function(x) var_gamma_matrix(x, 2, 0, 1, b, 1))
+  vp <- sapply(e, function(x)
+    var_gamma_replicated(0, 2, 0, 1, b, 1, n_rep_post = 1 + x))
+  w <- which(vr < vp)
+  if (length(w) == 0) NA_integer_ else w[1]
+})
+
+knitr::kable(
+  xo,
+  col.names = c('$\\sigma_b/\\sigma$',
+                'Fewest extras at which run-in wins'),
+  caption = paste0(
+    'Smallest number of extra measurements for which ',
+    'run-in observations give a lower variance than ',
+    'endpoint replicates ($J_0=0$, $J_1=2$, all of ',
+    '$\\sigma^2$ replicable, up to ', xo_max, ' extras).'),
+  booktabs = TRUE,
+  escape = FALSE,
+  row.names = FALSE
+)
+```
+
+The balance depends on the signal-to-noise ratio (Table
+\@ref(tab:extras-crossover)). At
+$\sigma_b / \sigma = 0.5$ replication wins up to
+`r xo$first_runin[1] - 1` extra measurements. At 0.75 run-in
+wins from `r xo$first_runin[xo$ratio == 0.75]` extras, and
+at 0.9 from `r xo$first_runin[xo$ratio == 0.9]`. These
+comparisons treat all of $\sigma^2$ as replicable. A
+smaller replicable share can only lower every entry.
 
 ## Combined replication at both ends
 
-Replicating both the baseline and endpoint visits
-provides symmetric measurement-error reduction, as we
-show next.
+Replicating both the baseline and endpoint visits gives
+symmetric measurement-error reduction. We show this next.
 
 ```{r both-ends}
 configs <- expand.grid(
@@ -700,7 +1141,8 @@ knitr::kable(
   caption = paste0(
     'Per-pair variance with baseline and endpoint ',
     'replication ($J_0=0$, $J_1=2$, $\\sigma^2=1$, ',
-    '$\\sigma_b^2=1$).'),
+    '$\\sigma_b^2=1$, all of $\\sigma^2$ replicable, ',
+    'upper bound).'),
   booktabs = TRUE,
   escape = FALSE,
   digits = 4,
@@ -708,251 +1150,228 @@ knitr::kable(
 )
 ```
 
-# Incorporating dropout
+# Incorporating dropout {#sec-dropout}
 
 ## Pattern-mixture approach
 
 Following @frost2008 (Section 2.3), we handle dropout
-via a pattern-mixture model [@dawson1993; @lu2008].
+with a pattern-mixture model [@dawson1993; @lu2008].
 Participants are stratified by their observed visit
-pattern, and the overall variance is a weighted average:
+pattern. The overall variance is then a weighted average:
 \begin{equation}
   N = \frac{1}{\sum_{s} p_s / N_s}
 \end{equation}
 
 where $p_s$ is the proportion with pattern $s$ and $N_s$
-is the sample size that would be needed if all
-participants had pattern $s$. Under monotone dropout,
-the pattern for a participant who leaves after
-post-baseline visit $j$ is the truncated design that
-retains the run-in and baseline visits plus the first
-$j$ post-baseline observations. A participant with no
-post-baseline visit contributes no information about the
-treatment contrast, so that stratum enters with
-$N_s = \infty$. We ignore dropout during the
-pre-randomization run-in here, since run-in dropouts are
-typically replaced before randomization. This
-approximation treats each stratum independently. @hu2021
-derive exact variance formulas under monotone dropout
-for the three-component random coefficient regression
-model ($\sigma^2, \sigma_a^2, \sigma_b^2$), accounting
-for the effect of dropout on the estimability of the
-random slope variance. Their approach is more rigorous
-than the pattern-mixture approximation used here, which
-is conservative when dropout is informative about the
+is the sample size needed if all participants had
+pattern $s$. Consider monotone dropout after
+post-baseline visit $j$. The pattern for that participant
+is the truncated design with the run-in and baseline
+visits plus the first $j$ post-baseline observations. A
+participant with no post-baseline visit contributes no
+information about the treatment contrast. That stratum
+therefore enters with $N_s = \infty$. We ignore dropout
+during the pre-randomization run-in here. Run-in
+dropouts are typically replaced before randomization.
+This assumption favors run-in visits, since they are
+never lost. This approximation treats each stratum
+independently.
+@hu2021 derive exact variance formulas under monotone
+dropout for the three-component random coefficient
+regression model ($\sigma^2, \sigma_a^2, \sigma_b^2$).
+Their formulas account for the effect of dropout on the
+estimability of the random slope variance. Their
+approach is more rigorous than the pattern-mixture
+approximation used here. Our approximation is
+conservative when dropout is informative about the
 random slope.
 
+## Optimal allocation under dropout
+
 ```{r dropout}
-# MIRIAD within-visit residual = between-visit (0.3338) +
-# between-scan measurement error (0.0025); see Paper 1.
-sigma2_ad <- 0.3338 + 0.0025
-sigma_b2_ad <- 0.9745
-tt <- 1.0
-delta_ad <- 0.25
-
-#' Pattern-mixture sample size (Frost Eq. 9)
-#'
-#' @param proportions Numeric vector of stratum
-#'   proportions (must sum to 1).
-#' @param n_strata Numeric vector of per-stratum
-#'   sample sizes (same length as proportions).
-#' @return Numeric: overall required sample size.
-pattern_mixture_n <- function(proportions, n_strata) {
-  stopifnot(abs(sum(proportions) - 1) < 1e-10)
-  stopifnot(length(proportions) == length(n_strata))
-  1 / sum(proportions / n_strata)
-}
-
 annual_dropout <- c(0, 0.10, 0.20, 0.30)
-r_opt <- 2
-k_opt <- 2
-f_opt <- 1
-n_post <- k_opt + f_opt
+drop_J <- 4:6
 
-# Monotone dropout after post-baseline visit j leaves
-# the truncated design with the first j post-baseline
-# observations; j = 0 carries no contrast information.
-stratum_n <- function(j) {
-  if (j == 0) return(Inf)
-  sample_size(r_opt, min(j, k_opt),
-              max(0, j - k_opt),
-              sigma2_ad, sigma_b2_ad,
-              tt, delta_ad)
+# Per-stratum N is kept unrounded; only the overall N is
+# rounded up, so that rankings are not decided by ceilings.
+n_stratum <- function(r, k, f) {
+  v <- if (r + k + f == 1) {
+    # (0, 1, 0): one change score per arm, so the per-pair
+    # variance is 2 Var(C_1) / t^2.
+    2 * (2 * sigma2_ad + sigma_b2_ad * tt^2) / tt^2
+  } else {
+    var_gamma_matrix(r, k, f, sigma2_ad, sigma_b2_ad, tt)
+  }
+  zz_ad * v / delta_ad^2
 }
+n_dropout <- function(r, k, f, d) {
+  n_post <- k + f
+  ns <- sapply(seq_len(n_post), function(j)
+    n_stratum(r, min(j, k), max(0, j - k)))
+  if (d == 0) {
+    return(ns[n_post])
+  }
+  p_obs <- c((1 - d)^seq_len(n_post - 1) * d, (1 - d)^n_post)
+  1 / sum(p_obs / ns)
+}
+stopifnot(abs(n_stratum(0, 1, 0) * delta_ad^2 / zz_ad -
+                3.2942) < 1e-4)
 
-n_strata <- sapply(0:n_post, stratum_n)
-n_full <- n_strata[n_post + 1]
-
-dropout_table <- data.frame(rate = annual_dropout)
-dropout_table$n_no_dropout <- n_full
-dropout_table$n_with_dropout <- sapply(
-  annual_dropout, function(d) {
-    if (d == 0) return(n_full)
-    p_pattern <- c((1 - d)^(0:(n_post - 1)) * d,
-                   (1 - d)^n_post)
-    ceiling(pattern_mixture_n(p_pattern, n_strata))
-  })
-
-knitr::kable(
-  dropout_table,
-  col.names = c('Annual dropout',
-                '$N$ (no dropout)',
-                '$N$ (with dropout)'),
-  caption = paste0(
-    'Sample size adjusted for dropout via ',
-    'pattern-mixture ($J_0=', r_opt, '$, $J_1=', k_opt,
-    '$, $J_2=', f_opt, '$, MIRIAD parameters).'),
-  booktabs = TRUE,
-  escape = FALSE
-)
-```
-
-# Numerical examples
-
-## AD neuroimaging trial
-
-Using MIRIAD parameters ($\sigma^2 = 0.3363$,
-$\sigma_b^2 = 0.9745$, $t = 1$ year), we compare the
-optimal allocation for $J = 4, 5, 6$ total observations
-with and without dropout.
-
-```{r ad-optimal, fig.cap="Variance across all allocations for $J=5$ total observations using MIRIAD parameters. Each point is one $(J_0, J_1, J_2)$ configuration."}
-# MIRIAD within-visit residual = between-visit (0.3338) +
-# between-scan measurement error (0.0025); see Paper 1.
-sigma2_ad <- 0.3338 + 0.0025
-sigma_b2_ad <- 0.9745
-delta_ad <- 0.25
-
-p_ad <- 5
-configs_ad <- expand.grid(
-  r = 0:(p_ad - 1),
-  k = 1:p_ad,
-  f = 0:(p_ad - 1)
-)
-configs_ad <- configs_ad[configs_ad$r + configs_ad$k +
-                           configs_ad$f == p_ad, ]
-
-configs_ad$variance <- sapply(seq_len(nrow(configs_ad)),
-  function(i) {
-    var_gamma_matrix(
-      configs_ad$r[i], configs_ad$k[i],
-      configs_ad$f[i],
-      sigma2_ad, sigma_b2_ad, tt)
-  })
-
-configs_ad$label <- sprintf('(%d,%d,%d)',
-  configs_ad$r, configs_ad$k, configs_ad$f)
-
-configs_ad <- configs_ad[order(configs_ad$variance), ]
-
-configs_ad$n <- sapply(configs_ad$variance,
-  function(v) {
-    za <- qnorm(0.975)
-    zb <- qnorm(0.90)
-    ceiling((za + zb)^2 * v / delta_ad^2)
-  })
+drop_rows <- list()
+for (J in drop_J) {
+  g <- expand.grid(r = 0:(J - 1), k = 1:J, f = 0:(J - 1))
+  g <- g[g$r + g$k + g$f == J, ]
+  o0 <- optimal_allocation(J, sigma2_ad, sigma_b2_ad, tt)
+  for (d in annual_dropout) {
+    g$n <- mapply(n_dropout, g$r, g$k, g$f, d)
+    best <- g[g$n - min(g$n) <= 1e-9 * min(g$n), ]
+    drop_rows[[length(drop_rows) + 1]] <- data.frame(
+      J = J, d = d,
+      best = paste(sprintf('(%d,%d,%d)', best$r, best$k,
+                           best$f), collapse = ' = '),
+      n_best = ceiling(min(g$n)),
+      nd_opt = sprintf('(%d,%d,%d)', o0$r, o0$k, o0$f),
+      n_nd_opt = ceiling(n_dropout(o0$r, o0$k, o0$f, d)),
+      runin_best = any(best$r > 0)
+    )
+  }
+}
+drop_tab <- do.call(rbind, drop_rows)
+drop_runin <- drop_tab[drop_tab$runin_best, ]
+drop_changed <- drop_tab$d > 0 & drop_tab$best != drop_tab$nd_opt
+drop_runin_lab <- paste(sprintf('$J = %d$ at %.0f\\%% dropout',
+                                drop_runin$J, 100 * drop_runin$d),
+                        collapse = ', ')
 
 knitr::kable(
-  head(configs_ad[, c('label', 'variance', 'n')], 10),
-  col.names = c('$(J_0, J_1, J_2)$',
-                '$\\Var_1(\\hat\\gamma)$',
-                '$N$ per group'),
+  drop_tab[, c('J', 'd', 'best', 'n_best', 'nd_opt',
+               'n_nd_opt')],
+  col.names = c('$J$', 'Annual dropout',
+                'Best allocation', '$N$',
+                'No-dropout optimum', '$N$'),
   caption = paste0(
-    'Top 10 allocations for $J=', p_ad,
-    '$ observations (MIRIAD parameters, ',
-    '$\\Delta=', delta_ad, '$, 90\\% power).'),
+    'Allocation minimizing the dropout-adjusted sample ',
+    'size per group, and the sample size of the ',
+    'no-dropout optimum under the same dropout (MIRIAD ',
+    'parameters, $\\Delta = ', delta_ad, '$, 90\\% power, ',
+    'no run-in dropout).'),
   booktabs = TRUE,
   escape = FALSE,
-  digits = 6,
   row.names = FALSE
 )
 ```
 
+Table \@ref(tab:dropout) gives the best allocation for
+$J = 4, 5, 6$ with and without dropout. Without dropout
+it matches the AD column of Table \@ref(tab:optimal-grid).
+With dropout, the best design differs from the
+no-dropout optimum in `r sum(drop_changed)` of
+`r sum(drop_tab$d > 0)` cells. The changes do not all go
+one way. At $J = 5$ the best design moves a visit from
+the treatment phase to the close phase. In
+`r nrow(drop_runin)` cell (`r drop_runin_lab`) the best
+design has a run-in phase. That follows from our
+assumption that run-in visits are never lost. The
+zero-run-in result of Section \@ref(sec-optimal)
+therefore holds without dropout. It
+need not hold under heavy post-randomization dropout with
+complete run-in retention.
+
 # Discussion
 
-The central allocation result is negative and, we believe,
-useful. Under a fixed total visit budget, the optimal
-design places no observations in the run-in phase in any
-configuration examined, including the Alzheimer's
-neuroimaging regime (Table \@ref(tab:optimal-grid)). The
-budget instead splits between the treatment and common
-close phases. The mechanism is the degree-of-freedom cost
-identified in Section 3: any positive run-in count adds
-the pre-randomization slope parameter $\delta$, while
-run-in observations inform the treatment contrast only
-indirectly. This does not contradict the efficiency gains
-reported for run-in designs in Paper 1 and the prior
-literature; those gains arise when run-in visits are
-additional measurements appended to a fixed treatment
-phase. When visits are fungible, as under a
-per-participant visit budget, the same visit buys more
-information in the treatment or common close phase. Trial
-designers should therefore ask which question their
-operational constraint poses: extra visits, where run-in
-can help, or reallocated visits, where run-in never helps
-in the settings examined here.
+The central allocation result is conditional. Assume a
+fixed total visit budget, a free run-in slope and no
+dropout. The optimal design then places no observations
+in the run-in phase in any configuration examined. This includes
+the Alzheimer's neuroimaging regime
+(Table \@ref(tab:optimal-grid)). The budget instead
+splits between the treatment and common close phases.
+The mechanism is the parameter cost identified in Section
+\@ref(sec-anomaly). With a free run-in slope, any positive
+run-in count adds the parameter $\delta$, and run-in
+observations inform the treatment contrast only
+indirectly. The result does not survive a common slope.
+With $\delta = \beta$, a design and its mirror image tie,
+so an optimal close phase can be moved to the run-in
+without loss (Table \@ref(tab:shared-slope)). Nor does it
+hold in every dropout scenario when run-in visits are
+never lost (Table \@ref(tab:dropout)). Neither
+result contradicts the efficiency gains reported for
+run-in designs in Paper 1 and the prior literature. Those
+gains arise when run-in visits are added to a fixed
+treatment phase. Trial designers should therefore ask two
+questions. Does the operational constraint add visits or
+reallocate them? Is the run-in slope expected to differ
+from the placebo slope after randomization?
 
 The common close allocation is governed jointly by the
 signal-to-noise ratio and the budget. A free common close
 observation always helped in the configurations we
-examined (Section 5), so the operative question is the
-budgeted trade-off: moving one visit from the treatment
-phase to the common close reduces the variance once
-$\sigma_b / \sigma$ exceeds a crossover that falls with
-the budget, from about 0.81 at $J = 3$ to 0.30 at $J = 8$
-(Table \@ref(tab:common-close-crossover)). Above the
-crossover, the optimizer assigns the close phase a growing
-share of the budget, up to an even split at $J = 8$ in the
-settings examined. In practice, high slope-to-noise
-outcomes such as neuroimaging endpoints sit well above the
-crossover at realistic budgets, so a substantial common
-close phase is warranted there. Low slope-to-noise
-outcomes, on the other hand, justify a common close only
-at larger budgets. Estimating $\sigma_b / \sigma$ from
-pilot data is therefore the prerequisite design step.
+examined (Section \@ref(sec-close)). The operative
+question is therefore the budgeted trade-off. The best
+design includes a common close once $\sigma_b / \sigma$
+exceeds an entry threshold. This threshold falls with the
+budget, from about
+`r sprintf('%.2f', entry[1])` at $J = 3$ to
+`r sprintf('%.2f', entry[length(entry)])` at $J = 8$
+(Table \@ref(tab:common-close-crossover)). For
+$J \ge `r j_split`$ it lies below the single-swap
+threshold, because two close visits can pay where one
+does not. Above the threshold, the optimizer assigns the
+close phase a growing share of the budget. In the
+settings examined this share rises to an even split at
+$J = 8$. All of this rests on full retention of the
+treatment offset after treatment stops. If the offset
+decays and the analysis ignores it, the estimate is
+biased upward (Table \@ref(tab:retention)). A substantial
+common close phase is thus warranted only for a
+disease-modifying effect that is expected to persist.
+Estimating $\sigma_b / \sigma$ from pilot data is the
+other prerequisite design step.
 
-Two refinements operate within a fixed phase allocation.
-First, when observation times within a phase are free, the
-two-point raw-outcome special case of Section 6 indicates
-that spacing observations toward the extremes of the
-window minimizes the slope-estimation variance; the
-corresponding optimization in the change-score model of
-this paper remains open. Second, replicating the baseline
-or endpoint visit reduces the measurement-error
+Replicating the baseline or endpoint visit refines a
+fixed phase allocation. It reduces the measurement-error
 contribution to the change score without adding new time
-points. This is most valuable at low slope-to-noise ratios
-(up to a 31 percent variance reduction at
-$\sigma_b / \sigma = 0.5$ with five replicates) and offers
-little when slope variability dominates (at most 5 percent
-at $\sigma_b / \sigma = 2$). The comparison of Section 7
-clarifies the choice between spending an additional
-measurement on a new run-in time point versus an endpoint
-replicate. At $\sigma_b / \sigma = 1$ the replicate wins
-when only one extra measurement is available, because a
-lone run-in observation pays the degree-of-freedom
-penalty, while run-in observations win from the second
-extra measurement onward by contributing slope
-information. Below $\sigma_b / \sigma = 1$, replication
-won at every budget we examined.
+points. Only the replicable part of the residual
+variance averages out, however. Suppose all of
+$\sigma^2$ were replicable. Five endpoint replicates
+would then cut the variance by up to
+`r sprintf('%.0f', 100 * red_at(5, 0.5))` percent at
+$\sigma_b / \sigma = 0.5$ and by about
+`r sprintf('%.0f', 100 * red_at(5, 2))` percent at
+$\sigma_b / \sigma = 2$. At the MIRIAD split, where the
+scan-level error is a small part of $\sigma^2$, the gain
+is negligible. The comparison of Section
+\@ref(sec-replication) bears on how to spend an
+additional measurement. At $\sigma_b / \sigma = 1$ the
+replicate wins when only one extra measurement is
+available, and run-in observations win from the second
+onward. At $\sigma_b / \sigma = 0.5$ replication won up to
+`r xo$first_runin[1] - 1` extras. Between 0.5 and 1 the
+number of extras at which run-in wins falls quickly
+(Table \@ref(tab:extras-crossover)).
 
-Several assumptions bound the scope of these
+Several further assumptions bound the scope of these
 recommendations. The allocation optima are computed under
-equally spaced observations, linear individual
-trajectories, and a compound-symmetric residual structure;
-the AR(1) analysis of Paper 2 implies that under decaying
-correlation the optimum shifts toward fewer and more
-closely spaced run-in observations, since distant ones
-lose informativeness. The allocation results themselves
-are numerical, obtained by exhaustive enumeration of the
-feasible phase splits; an analytical characterization of
-the optimum, for example by signing the marginal value of
-a close-phase visit, remains open. Dropout is accommodated
-through the pattern-mixture approximation of Section 8,
-applied to monotone truncation strata, which the exact
-monotone-dropout treatment of @hu2021 would refine.
-Extending the allocation optimization jointly over phase
-counts, within-phase timing, and the correlation structure
-remains, in our view, the natural next step.
+equally spaced observations and linear individual
+trajectories [@morgan2023]. They also assume a
+compound-symmetric residual structure. Paper 2 shows that
+AR(1) errors change the variance itself. Our own
+enumeration with AR(1) errors gave a zero run-in count
+in `r sum(ar1_cells$r == 0)` of `r nrow(ar1_cells)` cells.
+It changed the close-phase split only at the
+`r paste(ar1_diff_nm, collapse = ' and ')` signal-to-noise
+setting. The allocation results themselves are numerical.
+We obtained them by exhaustive enumeration of the
+feasible phase splits. An analytical characterization of
+the optimum remains open. One route would be to sign the
+marginal value of a close-phase visit. Dropout is
+handled through the pattern-mixture approximation of
+Section \@ref(sec-dropout), applied to monotone truncation
+strata. The exact monotone-dropout treatment of @hu2021
+would refine it. In our view, the natural next step is
+to optimize the allocation jointly over phase counts,
+within-phase timing, and the correlation structure.
 
 # Conflict of interest
 
@@ -964,15 +1383,16 @@ This work received no specific funding.
 
 # Data availability statement
 
-The `runinpower` R package implementing the
-optimal-allocation routines (`allocation.R` and
-`replicated.R`, with the design matrices they rely on
-built in `design.R`), the validation tests, and the shared
-bibliography across the four-paper compendium are openly
-available in the project repository at
+The `runinpower` R package is openly available in the
+project repository at
 [https://github.com/rgt47/runinpower](https://github.com/rgt47/runinpower).
-We list specific paths in the Reproducibility section
-below.
+It implements the optimal-allocation routines
+(`allocation.R`, `allocation-sensitivity.R` and
+`replicated.R`). The design matrices
+they rely on are built in `design.R`. The repository also
+holds the validation tests and the bibliography shared
+across the four-paper compendium. We list specific paths
+in the Reproducibility section below.
 
 # Reproducibility
 
@@ -981,13 +1401,13 @@ packages used are the in-package `runinpower` source,
 `tinytest` (testing harness), and `rmarkdown` plus
 `bookdown` for the manuscript build.
 
-**Random-number generator.** All results in this
-manuscript are deterministic evaluations of the variance
-formulas given fixed input parameters. No Monte Carlo
-simulation is used, and no random seed is required.
+All results in this manuscript are deterministic
+evaluations of the variance formulas given fixed input
+parameters. No Monte Carlo simulation is used, and no
+random seed is required.
 
-**Data and code availability.** The R package source is at
-`R/`. The companion manuscripts (Papers 1, 2, 4) are at
+The R package source is at `R/`. The companion
+manuscripts (Papers 1, 2, 4) are at
 `analysis/report/{01,02,04}-*/`. The manuscript source and
 shared bibliography (`references.bib`, a symlink to
 `../../references.bib`) are at

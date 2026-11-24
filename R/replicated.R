@@ -13,6 +13,14 @@
 #' the baseline visit, reducing the baseline
 #' measurement error contribution.
 #'
+#' Only part of the residual variance may be
+#' replicable. Replicates taken days apart average
+#' the measurement error (variance `sigma2_rep`) but
+#' share the visit-level deviation (variance
+#' `sigma2 - sigma2_rep`). The default
+#' `sigma2_rep = sigma2` treats the whole residual as
+#' replicable and so gives the largest possible gain.
+#'
 #' @param r Integer. Number of run-in observations
 #'   (each at distinct time points, not replicates).
 #' @param k Integer. Number of post-randomization
@@ -29,45 +37,30 @@
 #' @param n_rep_pre Integer. Number of closely-spaced
 #'   replicates at the baseline visit
 #'   (default 1, no replication).
+#' @param sigma2_rep Numeric in \[0, sigma2\]. The part
+#'   of `sigma2` that replication averages (default
+#'   `sigma2`).
 #' @return Numeric scalar: per-pair Var(gamma_hat).
 #' @export
 var_gamma_replicated <- function(r, k, f, sigma2,
                                   sigma_b2, t_interval,
                                   n_rep_post = 1,
-                                  n_rep_pre = 1) {
+                                  n_rep_pre = 1,
+                                  sigma2_rep = sigma2) {
+  stopifnot(sigma2_rep >= 0, sigma2_rep <= sigma2)
   p <- r + k + f
   des <- build_design(r, k, f, t_interval)
   Z <- des$Z
   G <- matrix(sigma_b2, 1, 1)
 
+  sigma2_fixed <- sigma2 - sigma2_rep
   sigma2_vec <- rep(sigma2, p)
+  sigma2_vec[p] <- sigma2_fixed + sigma2_rep / n_rep_post
+  var_e0 <- sigma2_fixed + sigma2_rep / n_rep_pre
 
-  if (n_rep_post > 1 && p >= 1) {
-    if (f > 0) {
-      sigma2_vec[p] <- sigma2 / n_rep_post
-    } else {
-      sigma2_vec[p] <- sigma2 / n_rep_post
-    }
-  }
-
-  R <- diag(sigma2_vec) + sigma2 / n_rep_pre *
-    matrix(1, p, p)
-
-  diag(R) <- sigma2_vec + sigma2 / n_rep_pre
-
-  R_correct <- matrix(0, p, p)
-  for (j in seq_len(p)) {
-    for (l in seq_len(p)) {
-      var_ej <- sigma2_vec[j]
-      var_el <- sigma2_vec[l]
-      var_e0 <- sigma2 / n_rep_pre
-      R_correct[j, l] <- if (j == l) {
-        var_ej + var_e0
-      } else {
-        var_e0
-      }
-    }
-  }
+  # Change scores share the baseline error e_0, so every
+  # element carries var_e0; the diagonal adds var(e_j).
+  R_correct <- diag(sigma2_vec, p) + var_e0
 
   Ri <- solve(R_correct)
 
